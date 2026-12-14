@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: smtp-password
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: emailsettings/v1alpha1/emailsettings
+type: Opaque
+stringData:
+  password: replace-with-the-smtp-password
+---
+apiVersion: emailsettings.iriusrisk.m.clifton.quest/v1alpha1
+kind: EmailSettings
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: emailsettings/v1alpha1/emailsettings
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    deliveryEnabled: true
+    deliveryServer: custom
+    customDeliveryServer:
+      host: smtp.example.com
+      port: 587
+      username: notifications
+      passwordSecretRef:
+        name: smtp-password
+        key: password
+      enableStartTLS: true
+    defaultSender: noreply@example.com

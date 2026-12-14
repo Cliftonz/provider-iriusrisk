@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-iriusrisk
+spec:
+  package: xpkg.upbound.io/cliftonz/provider-iriusrisk:v0.1.0

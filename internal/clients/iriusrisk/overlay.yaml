@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+overlay: 1.0.0
+info:
+  title: IriusRisk API operation names
+  version: 1.0.0
+actions:
+  - target: $.paths['/api/v2/business-units'].post
+    update:
+      operationId: createBusinessUnit
+  - target: $.paths['/api/v2/business-units/{business-unit-id}'].put
+    update:
+      operationId: updateBusinessUnit

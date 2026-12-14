@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: businessunit.iriusrisk.m.clifton.quest/v1alpha1
+kind: BusinessUnit
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: businessunit/v1alpha1/businessunit
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    referenceId: e2e-platform
+    name: E2E Platform
+    description: Business unit for the platform team

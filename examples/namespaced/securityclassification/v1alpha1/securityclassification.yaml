@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: securityclassification.iriusrisk.m.clifton.quest/v1alpha1
+kind: SecurityClassification
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: securityclassification/v1alpha1/securityclassification
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    referenceId: e2e-confidential
+    name: E2E Confidential
+    confidentiality: 3
+    integrity: 3
+    availability: 3

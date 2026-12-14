@@ -1,0 +1,603 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: issuetrackerprofiles.issuetrackerprofile.iriusrisk.m.clifton.quest
+spec:
+  group: issuetrackerprofile.iriusrisk.m.clifton.quest
+  names:
+    categories:
+    - crossplane
+    - managed
+    - iriusrisk
+    kind: IssueTrackerProfile
+    listKind: IssueTrackerProfileList
+    plural: issuetrackerprofiles
+    singular: issuetrackerprofile
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: An IssueTrackerProfile is an IriusRisk issue tracker profile,
+          published on every change.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              forProvider:
+                properties:
+                  allowOverride:
+                    description: Optional for jira, rally-software. Allow to override
+                      the existing issue tracker configuration from project settings.
+                    type: boolean
+                  apiAccessKeySecretRef:
+                    description: Optional for rally-software.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  authenticationMethod:
+                    description: Required for jira.
+                    enum:
+                    - token
+                    - username-password
+                    type: string
+                  closedIssueStates:
+                    items:
+                      type: string
+                    type: array
+                  closedIssueStatesField:
+                    description: Optional for jira. Sets whether the type of status
+                      in field closedIssueStates is workflow or resolution.
+                    enum:
+                    - workflow
+                    - resolution
+                    type: string
+                  commentsColumn:
+                    description: Optional for service-now.
+                    type: string
+                  countermeasureManualPriority:
+                    description: Optional for jira.
+                    items:
+                      type: string
+                    type: array
+                  defaultValueForMandatoryFields:
+                    description: Required for rally-software. The value to be applied
+                      by default for mandatory custom fields configured in the issue
+                      tracker.
+                    type: string
+                  descriptionColumn:
+                    description: Optional for service-now.
+                    type: string
+                  issueLinkType:
+                    description: Optional for jira. Define how IriusRisk relate automatically
+                      issues created in issue tracker between related objects.
+                    type: string
+                  issueTrackerType:
+                    enum:
+                    - azure-dev-ops
+                    - jira
+                    - service-now
+                    - rally-software
+                    type: string
+                  issueType:
+                    description: Optional for jira.
+                    type: string
+                  labels:
+                    description: Optional for service-now.
+                    items:
+                      type: string
+                    type: array
+                  labelsColumn:
+                    description: Optional for service-now.
+                    type: string
+                  name:
+                    type: string
+                  openIssueStates:
+                    items:
+                      type: string
+                    type: array
+                  passwordSecretRef:
+                    description: Optional for azure-dev-ops, jira, service-now.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  priorityColumn:
+                    description: Optional for service-now.
+                    type: string
+                  priorityLevels:
+                    description: Required for rally-software; optional for azure-dev-ops.
+                    items:
+                      type: string
+                    type: array
+                  priorityStrategy:
+                    description: Optional for jira. Strategy priority set to the issues.
+                    enum:
+                    - manual
+                    - automatic
+                    - default
+                    type: string
+                  priorityValue:
+                    description: Optional for service-now. Value to save in the priority
+                      column.
+                    type: string
+                  projectId:
+                    description: Required for jira, rally-software; optional for azure-dev-ops.
+                    type: string
+                  proxyPasswordSecretRef:
+                    description: |-
+                      A LocalSecretKeySelector is a reference to a secret key
+                      in the same namespace with the referencing object.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  proxyUrl:
+                    type: string
+                  proxyUsername:
+                    type: string
+                  rejectedIssueStates:
+                    items:
+                      type: string
+                    type: array
+                  rejectedIssueStatesField:
+                    description: Optional for jira. Sets whether the type of status
+                      in field rejectedIssueStates is workflow or resolution.
+                    enum:
+                    - workflow
+                    - resolution
+                    type: string
+                  severityLevels:
+                    description: Required for rally-software; optional for azure-dev-ops.
+                    items:
+                      type: string
+                    type: array
+                  standardColumn:
+                    description: Optional for service-now.
+                    type: string
+                  standards:
+                    description: Optional for service-now.
+                    items:
+                      type: string
+                    type: array
+                  stateColumn:
+                    description: Optional for service-now.
+                    type: string
+                  summaryColumn:
+                    description: Optional for service-now.
+                    type: string
+                  table:
+                    description: Optional for service-now.
+                    type: string
+                  tags:
+                    description: Required for rally-software; optional for azure-dev-ops.
+                    items:
+                      type: string
+                    type: array
+                  tokenSecretRef:
+                    description: Optional for jira.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  typeColumn:
+                    description: Optional for service-now.
+                    type: string
+                  typeDefaultValue:
+                    description: Optional for service-now.
+                    type: string
+                  url:
+                    type: string
+                  userAsReporter:
+                    description: Required for jira. Set automatically the reporter
+                      of the issue created based on the user that create the issue
+                      from IriusRisk.
+                    type: boolean
+                  username:
+                    description: Required for service-now; optional for azure-dev-ops,
+                      jira.
+                    type: string
+                  weaknessPriority:
+                    description: Optional for jira. The priority set to the issue
+                      when the source of creation is a weakness.
+                    type: string
+                  workItemType:
+                    description: Optional for azure-dev-ops.
+                    type: string
+                required:
+                - issueTrackerType
+                - name
+                type: object
+                x-kubernetes-validations:
+                - messageExpression: 'has(self.issueType) ? ''issueTrackerType azure-dev-ops:
+                    issueType is not allowed'' : has(self.weaknessPriority) ? ''issueTrackerType
+                    azure-dev-ops: weaknessPriority is not allowed'' : has(self.priorityStrategy)
+                    ? ''issueTrackerType azure-dev-ops: priorityStrategy is not allowed''
+                    : has(self.countermeasureManualPriority) ? ''issueTrackerType
+                    azure-dev-ops: countermeasureManualPriority is not allowed'' :
+                    has(self.closedIssueStatesField) ? ''issueTrackerType azure-dev-ops:
+                    closedIssueStatesField is not allowed'' : has(self.rejectedIssueStatesField)
+                    ? ''issueTrackerType azure-dev-ops: rejectedIssueStatesField is
+                    not allowed'' : has(self.issueLinkType) ? ''issueTrackerType azure-dev-ops:
+                    issueLinkType is not allowed'' : has(self.userAsReporter) ? ''issueTrackerType
+                    azure-dev-ops: userAsReporter is not allowed'' : has(self.authenticationMethod)
+                    ? ''issueTrackerType azure-dev-ops: authenticationMethod is not
+                    allowed'' : has(self.allowOverride) ? ''issueTrackerType azure-dev-ops:
+                    allowOverride is not allowed'' : has(self.defaultValueForMandatoryFields)
+                    ? ''issueTrackerType azure-dev-ops: defaultValueForMandatoryFields
+                    is not allowed'' : has(self.table) ? ''issueTrackerType azure-dev-ops:
+                    table is not allowed'' : has(self.typeColumn) ? ''issueTrackerType
+                    azure-dev-ops: typeColumn is not allowed'' : has(self.typeDefaultValue)
+                    ? ''issueTrackerType azure-dev-ops: typeDefaultValue is not allowed''
+                    : has(self.stateColumn) ? ''issueTrackerType azure-dev-ops: stateColumn
+                    is not allowed'' : has(self.summaryColumn) ? ''issueTrackerType
+                    azure-dev-ops: summaryColumn is not allowed'' : has(self.descriptionColumn)
+                    ? ''issueTrackerType azure-dev-ops: descriptionColumn is not allowed''
+                    : has(self.priorityColumn) ? ''issueTrackerType azure-dev-ops:
+                    priorityColumn is not allowed'' : has(self.priorityValue) ? ''issueTrackerType
+                    azure-dev-ops: priorityValue is not allowed'' : has(self.labelsColumn)
+                    ? ''issueTrackerType azure-dev-ops: labelsColumn is not allowed''
+                    : has(self.labels) ? ''issueTrackerType azure-dev-ops: labels
+                    is not allowed'' : has(self.standardColumn) ? ''issueTrackerType
+                    azure-dev-ops: standardColumn is not allowed'' : has(self.standards)
+                    ? ''issueTrackerType azure-dev-ops: standards is not allowed''
+                    : has(self.commentsColumn) ? ''issueTrackerType azure-dev-ops:
+                    commentsColumn is not allowed'' : has(self.tokenSecretRef) ? ''issueTrackerType
+                    azure-dev-ops: tokenSecretRef is not allowed'' : ''issueTrackerType
+                    azure-dev-ops: apiAccessKeySecretRef is not allowed'''
+                  rule: self.issueTrackerType != 'azure-dev-ops' || (!has(self.issueType)
+                    && !has(self.weaknessPriority) && !has(self.priorityStrategy)
+                    && !has(self.countermeasureManualPriority) && !has(self.closedIssueStatesField)
+                    && !has(self.rejectedIssueStatesField) && !has(self.issueLinkType)
+                    && !has(self.userAsReporter) && !has(self.authenticationMethod)
+                    && !has(self.allowOverride) && !has(self.defaultValueForMandatoryFields)
+                    && !has(self.table) && !has(self.typeColumn) && !has(self.typeDefaultValue)
+                    && !has(self.stateColumn) && !has(self.summaryColumn) && !has(self.descriptionColumn)
+                    && !has(self.priorityColumn) && !has(self.priorityValue) && !has(self.labelsColumn)
+                    && !has(self.labels) && !has(self.standardColumn) && !has(self.standards)
+                    && !has(self.commentsColumn) && !has(self.tokenSecretRef) && !has(self.apiAccessKeySecretRef))
+                - messageExpression: '!has(self.url) ? ''issueTrackerType jira: url
+                    is required'' : !has(self.projectId) ? ''issueTrackerType jira:
+                    projectId is required'' : !has(self.proxyUrl) ? ''issueTrackerType
+                    jira: proxyUrl is required'' : !has(self.proxyUsername) ? ''issueTrackerType
+                    jira: proxyUsername is required'' : !has(self.userAsReporter)
+                    ? ''issueTrackerType jira: userAsReporter is required'' : !has(self.authenticationMethod)
+                    ? ''issueTrackerType jira: authenticationMethod is required''
+                    : has(self.workItemType) ? ''issueTrackerType jira: workItemType
+                    is not allowed'' : has(self.tags) ? ''issueTrackerType jira: tags
+                    is not allowed'' : has(self.severityLevels) ? ''issueTrackerType
+                    jira: severityLevels is not allowed'' : has(self.priorityLevels)
+                    ? ''issueTrackerType jira: priorityLevels is not allowed'' : has(self.defaultValueForMandatoryFields)
+                    ? ''issueTrackerType jira: defaultValueForMandatoryFields is not
+                    allowed'' : has(self.table) ? ''issueTrackerType jira: table is
+                    not allowed'' : has(self.typeColumn) ? ''issueTrackerType jira:
+                    typeColumn is not allowed'' : has(self.typeDefaultValue) ? ''issueTrackerType
+                    jira: typeDefaultValue is not allowed'' : has(self.stateColumn)
+                    ? ''issueTrackerType jira: stateColumn is not allowed'' : has(self.summaryColumn)
+                    ? ''issueTrackerType jira: summaryColumn is not allowed'' : has(self.descriptionColumn)
+                    ? ''issueTrackerType jira: descriptionColumn is not allowed''
+                    : has(self.priorityColumn) ? ''issueTrackerType jira: priorityColumn
+                    is not allowed'' : has(self.priorityValue) ? ''issueTrackerType
+                    jira: priorityValue is not allowed'' : has(self.labelsColumn)
+                    ? ''issueTrackerType jira: labelsColumn is not allowed'' : has(self.labels)
+                    ? ''issueTrackerType jira: labels is not allowed'' : has(self.standardColumn)
+                    ? ''issueTrackerType jira: standardColumn is not allowed'' : has(self.standards)
+                    ? ''issueTrackerType jira: standards is not allowed'' : has(self.commentsColumn)
+                    ? ''issueTrackerType jira: commentsColumn is not allowed'' : ''issueTrackerType
+                    jira: apiAccessKeySecretRef is not allowed'''
+                  rule: self.issueTrackerType != 'jira' || (has(self.url) && has(self.projectId)
+                    && has(self.proxyUrl) && has(self.proxyUsername) && has(self.userAsReporter)
+                    && has(self.authenticationMethod) && !has(self.workItemType) &&
+                    !has(self.tags) && !has(self.severityLevels) && !has(self.priorityLevels)
+                    && !has(self.defaultValueForMandatoryFields) && !has(self.table)
+                    && !has(self.typeColumn) && !has(self.typeDefaultValue) && !has(self.stateColumn)
+                    && !has(self.summaryColumn) && !has(self.descriptionColumn) &&
+                    !has(self.priorityColumn) && !has(self.priorityValue) && !has(self.labelsColumn)
+                    && !has(self.labels) && !has(self.standardColumn) && !has(self.standards)
+                    && !has(self.commentsColumn) && !has(self.apiAccessKeySecretRef))
+                - messageExpression: '!has(self.url) ? ''issueTrackerType service-now:
+                    url is required'' : !has(self.proxyUrl) ? ''issueTrackerType service-now:
+                    proxyUrl is required'' : !has(self.proxyUsername) ? ''issueTrackerType
+                    service-now: proxyUsername is required'' : !has(self.username)
+                    ? ''issueTrackerType service-now: username is required'' : has(self.projectId)
+                    ? ''issueTrackerType service-now: projectId is not allowed'' :
+                    has(self.workItemType) ? ''issueTrackerType service-now: workItemType
+                    is not allowed'' : has(self.tags) ? ''issueTrackerType service-now:
+                    tags is not allowed'' : has(self.severityLevels) ? ''issueTrackerType
+                    service-now: severityLevels is not allowed'' : has(self.priorityLevels)
+                    ? ''issueTrackerType service-now: priorityLevels is not allowed''
+                    : has(self.issueType) ? ''issueTrackerType service-now: issueType
+                    is not allowed'' : has(self.weaknessPriority) ? ''issueTrackerType
+                    service-now: weaknessPriority is not allowed'' : has(self.priorityStrategy)
+                    ? ''issueTrackerType service-now: priorityStrategy is not allowed''
+                    : has(self.countermeasureManualPriority) ? ''issueTrackerType
+                    service-now: countermeasureManualPriority is not allowed'' : has(self.closedIssueStatesField)
+                    ? ''issueTrackerType service-now: closedIssueStatesField is not
+                    allowed'' : has(self.rejectedIssueStatesField) ? ''issueTrackerType
+                    service-now: rejectedIssueStatesField is not allowed'' : has(self.issueLinkType)
+                    ? ''issueTrackerType service-now: issueLinkType is not allowed''
+                    : has(self.userAsReporter) ? ''issueTrackerType service-now: userAsReporter
+                    is not allowed'' : has(self.authenticationMethod) ? ''issueTrackerType
+                    service-now: authenticationMethod is not allowed'' : has(self.allowOverride)
+                    ? ''issueTrackerType service-now: allowOverride is not allowed''
+                    : has(self.defaultValueForMandatoryFields) ? ''issueTrackerType
+                    service-now: defaultValueForMandatoryFields is not allowed'' :
+                    has(self.tokenSecretRef) ? ''issueTrackerType service-now: tokenSecretRef
+                    is not allowed'' : ''issueTrackerType service-now: apiAccessKeySecretRef
+                    is not allowed'''
+                  rule: self.issueTrackerType != 'service-now' || (has(self.url) &&
+                    has(self.proxyUrl) && has(self.proxyUsername) && has(self.username)
+                    && !has(self.projectId) && !has(self.workItemType) && !has(self.tags)
+                    && !has(self.severityLevels) && !has(self.priorityLevels) && !has(self.issueType)
+                    && !has(self.weaknessPriority) && !has(self.priorityStrategy)
+                    && !has(self.countermeasureManualPriority) && !has(self.closedIssueStatesField)
+                    && !has(self.rejectedIssueStatesField) && !has(self.issueLinkType)
+                    && !has(self.userAsReporter) && !has(self.authenticationMethod)
+                    && !has(self.allowOverride) && !has(self.defaultValueForMandatoryFields)
+                    && !has(self.tokenSecretRef) && !has(self.apiAccessKeySecretRef))
+                - messageExpression: '!has(self.url) ? ''issueTrackerType rally-software:
+                    url is required'' : !has(self.projectId) ? ''issueTrackerType
+                    rally-software: projectId is required'' : !has(self.proxyUrl)
+                    ? ''issueTrackerType rally-software: proxyUrl is required'' :
+                    !has(self.proxyUsername) ? ''issueTrackerType rally-software:
+                    proxyUsername is required'' : !has(self.tags) ? ''issueTrackerType
+                    rally-software: tags is required'' : !has(self.severityLevels)
+                    ? ''issueTrackerType rally-software: severityLevels is required''
+                    : !has(self.priorityLevels) ? ''issueTrackerType rally-software:
+                    priorityLevels is required'' : !has(self.openIssueStates) ? ''issueTrackerType
+                    rally-software: openIssueStates is required'' : !has(self.closedIssueStates)
+                    ? ''issueTrackerType rally-software: closedIssueStates is required''
+                    : !has(self.rejectedIssueStates) ? ''issueTrackerType rally-software:
+                    rejectedIssueStates is required'' : !has(self.defaultValueForMandatoryFields)
+                    ? ''issueTrackerType rally-software: defaultValueForMandatoryFields
+                    is required'' : has(self.username) ? ''issueTrackerType rally-software:
+                    username is not allowed'' : has(self.workItemType) ? ''issueTrackerType
+                    rally-software: workItemType is not allowed'' : has(self.issueType)
+                    ? ''issueTrackerType rally-software: issueType is not allowed''
+                    : has(self.weaknessPriority) ? ''issueTrackerType rally-software:
+                    weaknessPriority is not allowed'' : has(self.priorityStrategy)
+                    ? ''issueTrackerType rally-software: priorityStrategy is not allowed''
+                    : has(self.countermeasureManualPriority) ? ''issueTrackerType
+                    rally-software: countermeasureManualPriority is not allowed''
+                    : has(self.closedIssueStatesField) ? ''issueTrackerType rally-software:
+                    closedIssueStatesField is not allowed'' : has(self.rejectedIssueStatesField)
+                    ? ''issueTrackerType rally-software: rejectedIssueStatesField
+                    is not allowed'' : has(self.issueLinkType) ? ''issueTrackerType
+                    rally-software: issueLinkType is not allowed'' : has(self.userAsReporter)
+                    ? ''issueTrackerType rally-software: userAsReporter is not allowed''
+                    : has(self.authenticationMethod) ? ''issueTrackerType rally-software:
+                    authenticationMethod is not allowed'' : has(self.table) ? ''issueTrackerType
+                    rally-software: table is not allowed'' : has(self.typeColumn)
+                    ? ''issueTrackerType rally-software: typeColumn is not allowed''
+                    : has(self.typeDefaultValue) ? ''issueTrackerType rally-software:
+                    typeDefaultValue is not allowed'' : has(self.stateColumn) ? ''issueTrackerType
+                    rally-software: stateColumn is not allowed'' : has(self.summaryColumn)
+                    ? ''issueTrackerType rally-software: summaryColumn is not allowed''
+                    : has(self.descriptionColumn) ? ''issueTrackerType rally-software:
+                    descriptionColumn is not allowed'' : has(self.priorityColumn)
+                    ? ''issueTrackerType rally-software: priorityColumn is not allowed''
+                    : has(self.priorityValue) ? ''issueTrackerType rally-software:
+                    priorityValue is not allowed'' : has(self.labelsColumn) ? ''issueTrackerType
+                    rally-software: labelsColumn is not allowed'' : has(self.labels)
+                    ? ''issueTrackerType rally-software: labels is not allowed'' :
+                    has(self.standardColumn) ? ''issueTrackerType rally-software:
+                    standardColumn is not allowed'' : has(self.standards) ? ''issueTrackerType
+                    rally-software: standards is not allowed'' : has(self.commentsColumn)
+                    ? ''issueTrackerType rally-software: commentsColumn is not allowed''
+                    : has(self.passwordSecretRef) ? ''issueTrackerType rally-software:
+                    passwordSecretRef is not allowed'' : ''issueTrackerType rally-software:
+                    tokenSecretRef is not allowed'''
+                  rule: self.issueTrackerType != 'rally-software' || (has(self.url)
+                    && has(self.projectId) && has(self.proxyUrl) && has(self.proxyUsername)
+                    && has(self.tags) && has(self.severityLevels) && has(self.priorityLevels)
+                    && has(self.openIssueStates) && has(self.closedIssueStates) &&
+                    has(self.rejectedIssueStates) && has(self.defaultValueForMandatoryFields)
+                    && !has(self.username) && !has(self.workItemType) && !has(self.issueType)
+                    && !has(self.weaknessPriority) && !has(self.priorityStrategy)
+                    && !has(self.countermeasureManualPriority) && !has(self.closedIssueStatesField)
+                    && !has(self.rejectedIssueStatesField) && !has(self.issueLinkType)
+                    && !has(self.userAsReporter) && !has(self.authenticationMethod)
+                    && !has(self.table) && !has(self.typeColumn) && !has(self.typeDefaultValue)
+                    && !has(self.stateColumn) && !has(self.summaryColumn) && !has(self.descriptionColumn)
+                    && !has(self.priorityColumn) && !has(self.priorityValue) && !has(self.labelsColumn)
+                    && !has(self.labels) && !has(self.standardColumn) && !has(self.standards)
+                    && !has(self.commentsColumn) && !has(self.passwordSecretRef) &&
+                    !has(self.tokenSecretRef))
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+          status:
+            properties:
+              atProvider:
+                properties:
+                  apiAccessKeyHash:
+                    type: string
+                  id:
+                    type: string
+                  passwordHash:
+                    type: string
+                  proxyPasswordHash:
+                    type: string
+                  tokenHash:
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

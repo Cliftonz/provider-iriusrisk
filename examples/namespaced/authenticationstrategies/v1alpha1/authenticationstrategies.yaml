@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: authenticationstrategies.iriusrisk.m.clifton.quest/v1alpha1
+kind: AuthenticationStrategies
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: authenticationstrategies/v1alpha1/authenticationstrategies
+spec:
+  forProvider:
+    db: ACTIVE
+    ldap: INACTIVE
+    saml: INACTIVE
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default

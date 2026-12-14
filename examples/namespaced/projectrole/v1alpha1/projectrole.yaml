@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: projectrole.iriusrisk.m.clifton.quest/v1alpha1
+kind: ProjectRole
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: projectrole/v1alpha1/projectrole
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    name: E2E Threat Modeler
+    permissions:
+      - THREAT_UPDATE
+      - COUNTERMEASURE_UPDATE

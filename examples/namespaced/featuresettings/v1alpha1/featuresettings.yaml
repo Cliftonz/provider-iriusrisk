@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: featuresettings.iriusrisk.m.clifton.quest/v1alpha1
+kind: FeatureSettings
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: featuresettings/v1alpha1/featuresettings
+spec:
+  forProvider:
+    enableCustomFields: true
+    enableArchiveProjects: true
+    maxRetentionForAuditLogsInDays: 365
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default

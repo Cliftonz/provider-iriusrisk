@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jira-token
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: issuetrackerprofile/v1alpha1/issuetrackerprofile
+type: Opaque
+stringData:
+  token: replace-with-a-jira-api-token
+---
+apiVersion: issuetrackerprofile.iriusrisk.m.clifton.quest/v1alpha1
+kind: IssueTrackerProfile
+metadata:
+  name: jira-cloud
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: issuetrackerprofile/v1alpha1/issuetrackerprofile
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    issueTrackerType: jira
+    name: E2E Jira Cloud
+    url: https://example.atlassian.net
+    projectId: SEC
+    proxyUrl: ""
+    proxyUsername: ""
+    userAsReporter: false
+    authenticationMethod: token
+    tokenSecretRef:
+      name: jira-token
+      key: token
+    issueType: Task

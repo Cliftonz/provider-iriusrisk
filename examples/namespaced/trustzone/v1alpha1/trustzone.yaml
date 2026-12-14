@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: trustzone.iriusrisk.m.clifton.quest/v1alpha1
+kind: TrustZone
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: trustzone/v1alpha1/trustzone
+spec:
+  forProvider:
+    referenceId: e2e-internet
+    name: E2E Internet
+    trustRating: 10
+    sharedWithAllUsers: true
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default

@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+package: iriusrisk
+output: client.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  nullable-type: true
+  resolve-type-name-collisions: true
+  overlay:
+    path: overlay.yaml
+  user-templates:
+    imports.tmpl: ../imports.tmpl
+  include-operation-ids:
+    - getFilteredBusinessUnits
+    - createBusinessUnit
+    - getBusinessUnit
+    - updateBusinessUnit
+    - deleteBusinessUnit
+    - getAllGlobalRoles
+    - createGlobalRole
+    - getGlobalRole
+    - updateGlobalRole
+    - deleteGlobalRole
+    - getGlobalPermissions
+    - getGlobalPermissionsByGlobalRoleId
+    - assignGlobalPermissionsToGlobalRole
+    - unassignGlobalPermissionsToGlobalRole
+    - getAllProjectRoles
+    - createProjectRole
+    - getProjectRole
+    - updateProjectRole
+    - deleteProjectRole
+    - getProjectPermissions
+    - getPermissionsByProjectRoleId
+    - assignPermissionsToProjectRole
+    - unassignPermissionsToProjectRole
+    - getUsers
+    - createUser
+    - getUser
+    - updateUser
+    - deleteUser
+    - enableUser
+    - disableUser
+    - getUserGlobalRoles
+    - addUserToGlobalRole
+    - deleteUserGlobalRole
+    - getUserBusinessUnits
+    - addUserBusinessUnit
+    - deleteBusinessUnitsUsers
+    - getAllTrustZones
+    - createTrustZone
+    - getTrustZone
+    - updateTrustZone
+    - deleteByUuid
+    - getAllSecurityClassifications
+    - createSecurityClassification
+    - getSecurityClassificationById
+    - updateSecurityClassification
+    - deleteSecurityClassification
+    - getFilteredCustomFields
+    - createCustomField
+    - getCustomField
+    - updateCustomField
+    - deleteCustomField
+    - getFilteredCustomFieldTypes
+    - getProjects
+    - createProject
+    - getProjectById
+    - updatedProject
+    - deleteProjectById
+    - getAllIssueTrackerProfile
+    - createIssueTrackerProfile
+    - getIssueTrackerProfile
+    - updateIssueTrackerProfile
+    - deleteIssueTrackerProfile
+    - publishIssueTrackerProfile
+    - getApiSettings
+    - putApiSettings
+    - getAuthStrategies
+    - updateAuthStrategies
+    - getAllFeatureSettings
+    - updateFeatureSettings
+    - getAllEmailSettings
+    - updateEmailSettings

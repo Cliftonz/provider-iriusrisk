@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: apisettings.iriusrisk.m.clifton.quest/v1alpha1
+kind: ApiSettings
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: apisettings/v1alpha1/apisettings
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    enableApi: true

@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: customfield.iriusrisk.m.clifton.quest/v1alpha1
+kind: CustomField
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: customfield/v1alpha1/customfield
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    name: E2E Data Owner
+    referenceId: e2e-data-owner
+    entity: project
+    type: Text

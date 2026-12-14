@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: project.iriusrisk.m.clifton.quest/v1alpha1
+kind: Project
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/project
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    name: E2E Payments API
+    referenceId: e2e-payments-api
+    description: Card payment processing service
+    tags:
+      - e2e-payments
+      - e2e-pci

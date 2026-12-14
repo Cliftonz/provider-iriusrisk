@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 The provider-iriusrisk authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jdoe-password
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: user/v1alpha1/user
+type: Opaque
+stringData:
+  password: Replace-Me-1nitial-Passw0rd!
+---
+apiVersion: user.iriusrisk.m.clifton.quest/v1alpha1
+kind: User
+metadata:
+  name: example
+  namespace: default
+  annotations:
+    meta.upbound.io/example-id: user/v1alpha1/user
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    username: e2e-jdoe
+    firstName: Jane
+    lastName: Doe
+    email: e2e-jane.doe@example.com
+    passwordSecretRef:
+      name: jdoe-password
+      key: password
+    globalRolesRefs:
+      - name: example
+    businessUnitsRefs:
+      - name: example
