@@ -209,6 +209,37 @@ func TestObserveExistingProjectIsUpToDateWithTagsInAnotherOrder(t *testing.T) {
 	assertReceived(t, api, observeRequests()...)
 }
 
+func remoteBodyReplacing(t *testing.T, old, replacement string) string {
+	t.Helper()
+	body := remoteBody(remoteTags, `{"`+colourID+`":"Red"}`)
+	if !strings.Contains(body, old) {
+		t.Fatalf("remoteBody lacks %s", old)
+	}
+	return strings.Replace(body, old, replacement, 1)
+}
+
+func TestObserveAbsentReadOnlyLeavesStatusUnset(t *testing.T) {
+	api := observing(remoteBodyReplacing(t, `,"readOnly":true`, ``))
+	cr := project(projectID, fullSpec())
+	if _, err := connectTo(t, api).Observe(t.Context(), cr); err != nil {
+		t.Fatal(err)
+	}
+	if cr.Status.AtProvider.ReadOnly != nil {
+		t.Errorf("readOnly = %v, want nil", *cr.Status.AtProvider.ReadOnly)
+	}
+}
+
+func TestObserveNullReadOnlyLeavesStatusUnset(t *testing.T) {
+	api := observing(remoteBodyReplacing(t, `"readOnly":true`, `"readOnly":null`))
+	cr := project(projectID, fullSpec())
+	if _, err := connectTo(t, api).Observe(t.Context(), cr); err != nil {
+		t.Fatal(err)
+	}
+	if cr.Status.AtProvider.ReadOnly != nil {
+		t.Errorf("readOnly = %v, want nil", *cr.Status.AtProvider.ReadOnly)
+	}
+}
+
 func TestObserveDetectsDrift(t *testing.T) {
 	cases := map[string]struct {
 		change func(*v1alpha1.ProjectParameters)

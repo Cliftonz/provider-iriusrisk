@@ -13,6 +13,7 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/meta"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
+	"github.com/google/uuid"
 
 	"github.com/Cliftonz/provider-iriusrisk/apis/featuresettings/v1alpha1"
 	"github.com/Cliftonz/provider-iriusrisk/internal/clients/iriusrisk"
@@ -133,9 +134,9 @@ func (e *external) Create(context.Context, *v1alpha1.FeatureSettings) (managed.E
 
 func (e *external) Update(ctx context.Context, cr *v1alpha1.FeatureSettings) (managed.ExternalUpdate, error) {
 	fp := cr.Spec.ForProvider
-	whitelist := make([]any, len(fp.SearchableLibrariesWhitelist))
+	whitelist := make([]uuid.UUID, len(fp.SearchableLibrariesWhitelist))
 	for i, id := range fp.SearchableLibrariesWhitelist {
-		whitelist[i] = id
+		whitelist[i] = uuid.MustParse(id)
 	}
 	resp, err := e.client.UpdateFeatureSettingsWithResponse(ctx, iriusrisk.FeatureSettingsRequest{
 		EnableCustomFields:                                            kit.Value(fp.EnableCustomFields),

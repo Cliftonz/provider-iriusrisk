@@ -19,7 +19,8 @@ import (
 	"github.com/Cliftonz/provider-iriusrisk/apis/featuresettings/v1alpha1"
 )
 
-func TestOutOfRangeValuesAreRejected(t *testing.T) {
+func kubeClient(t *testing.T) client.Client {
+	t.Helper()
 	env := &envtest.Environment{
 		CRDDirectoryPaths:     []string{filepath.Join("..", "..", "..", "package", "crds", "featuresettings.iriusrisk.m.clifton.quest_featuresettings.yaml")},
 		ErrorIfCRDPathMissing: true,
@@ -38,7 +39,18 @@ func TestOutOfRangeValuesAreRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return kube
+}
 
+func featureSettings(forProvider v1alpha1.FeatureSettingsParameters) *v1alpha1.FeatureSettings {
+	return &v1alpha1.FeatureSettings{
+		ObjectMeta: metav1.ObjectMeta{GenerateName: "features-", Namespace: "default"},
+		Spec:       v1alpha1.FeatureSettingsSpec{ForProvider: forProvider},
+	}
+}
+
+func TestOutOfRangeValuesAreRejected(t *testing.T) {
+	kube := kubeClient(t)
 	cases := map[string]struct {
 		forProvider v1alpha1.FeatureSettingsParameters
 		want        string
@@ -58,14 +70,31 @@ func TestOutOfRangeValuesAreRejected(t *testing.T) {
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			cr := &v1alpha1.FeatureSettings{
-				ObjectMeta: metav1.ObjectMeta{GenerateName: "features-", Namespace: "default"},
-				Spec:       v1alpha1.FeatureSettingsSpec{ForProvider: tc.forProvider},
-			}
-			err := kube.Create(t.Context(), cr)
+			err := kube.Create(t.Context(), featureSettings(tc.forProvider))
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("create error = %v, want %q", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestNonUUIDWhitelistEntryIsRejected(t *testing.T) {
+	cr := featureSettings(v1alpha1.FeatureSettingsParameters{SearchableLibrariesWhitelist: []string{"not-a-uuid"}})
+	if err := kubeClient(t).Create(t.Context(), cr); err == nil || !strings.Contains(err.Error(), "should match") {
+		t.Errorf("create error = %v, want %q", err, "should match")
+	}
+}
+
+func TestUppercaseWhitelistEntryIsRejected(t *testing.T) {
+	cr := featureSettings(v1alpha1.FeatureSettingsParameters{SearchableLibrariesWhitelist: []string{"3FA85F64-5717-4562-B3FC-2C963F66AFA6"}})
+	if err := kubeClient(t).Create(t.Context(), cr); err == nil || !strings.Contains(err.Error(), "should match") {
+		t.Errorf("create error = %v, want %q", err, "should match")
+	}
+}
+
+func TestUUIDWhitelistEntryIsAccepted(t *testing.T) {
+	cr := featureSettings(v1alpha1.FeatureSettingsParameters{SearchableLibrariesWhitelist: []string{"3fa85f64-5717-4562-b3fc-2c963f66afa6"}})
+	if err := kubeClient(t).Create(t.Context(), cr); err != nil {
+		t.Errorf("create error = %v, want nil", err)
 	}
 }

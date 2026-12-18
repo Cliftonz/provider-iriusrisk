@@ -67,6 +67,10 @@ func (e *external) Observe(ctx context.Context, cr *v1alpha1.Project) (managed.E
 	}
 	lateInitialized := lateInitialize(&cr.Spec.ForProvider, observed)
 	workflowState := kit.Value(remote.WorkflowState)
+	var readOnly *bool
+	if remote.ReadOnly.IsSpecified() && !remote.ReadOnly.IsNull() {
+		readOnly = new(remote.ReadOnly.MustGet())
+	}
 	cr.Status.AtProvider = v1alpha1.ProjectObservation{
 		ID:                  name,
 		WorkflowState:       v1alpha1.WorkflowState{Name: kit.Value(workflowState.Name), ReferenceID: kit.Value(workflowState.ReferenceId)},
@@ -75,7 +79,7 @@ func (e *external) Observe(ctx context.Context, cr *v1alpha1.Project) (managed.E
 		State:               string(kit.Value(remote.State)),
 		Operation:           string(kit.Value(remote.Operation)),
 		IsBlueprint:         remote.IsBlueprint,
-		ReadOnly:            remote.ReadOnly,
+		ReadOnly:            readOnly,
 		ModelUpdated:        kit.Value(remote.ModelUpdated),
 	}
 	cr.SetConditions(xpv2.Available())
@@ -205,7 +209,7 @@ func (e *external) requestBody(ctx context.Context, fp v1alpha1.ProjectParameter
 		ReferenceId:  fp.ReferenceID,
 		Description:  kit.Value(fp.Description),
 		Tags:         strings.Join(fp.Tags, " "),
-		CustomFields: iriusrisk.CustomFields{CustomFieldValues: &values},
+		CustomFields: iriusrisk.CustomFieldsValuesRequest{CustomFieldValues: &values},
 	}, nil
 }
 

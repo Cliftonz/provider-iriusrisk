@@ -29,7 +29,7 @@ Out of scope: cluster-scoped managed resources and Crossplane v1. Out of scope f
 
 ## 2. Architecture
 
-The IriusRisk API v2 OpenAPI file is fetched from `iriusrisk/iriusrisk-api` and vendored unchanged as `openapi/iriusrisk-v2.yaml`. Version `2.7.0` is vendored first: the documentation site's `latest.yaml` returns 404, and the `2.8.0` and `latest` folders of the repository hold only `index.html`.
+The IriusRisk API v2 OpenAPI file is fetched from `iriusrisk/iriusrisk-api` and vendored unchanged as `openapi/iriusrisk-v2.yaml`. Version `2.8.0` is vendored: the `2.8.0` and `latest` folders of the repository now hold the spec, and `latest.yaml` is byte-identical to `2.8.0` (R168).
 
 Client: only the HTTP client and its models are generated, into one package, `internal/clients/iriusrisk`, with an `include-operation-ids` allow-list in its oapi-codegen config naming only the operations a controller calls. The `nullable-type` and `resolve-type-name-collisions` output options are on. The generated paths keep the spec's `/api/v2` prefix, because oapi-codegen v2.9 cannot strip a path prefix. Generated-client tests share helpers from `internal/clients/clienttest`. The two business-unit operationIds are renamed through an oapi-codegen overlay, `internal/clients/iriusrisk/overlay.yaml`: `createBusinessUnits` becomes `updateBusinessUnit` and `createBusinessUnits_1` becomes `createBusinessUnit`; the vendored spec stays byte-identical.
 
@@ -61,7 +61,7 @@ HTTP status conventions, for every kind:
 | `429` | surfaces as an error; no retry inside the provider, the managed reconciler's backoff retries the reconcile |
 | any other non-2xx | surfaces as an error carrying the status and the problem body |
 
-The vendored spec declares no `404` on `GET` by id, so the Observe row is a documented assumption, verified against a live tenant before `v0.1.0`.
+The vendored spec declares no `404` on `GET` by id, so the Observe row is a documented assumption, to be verified against a live tenant after `v0.1.0` (section 15 item 1).
 
 Types and controllers: CRD types under `apis/` are hand-written; controller-gen generates CRDs and deepcopy, angryjet generates managed resource method sets and reference resolvers. Each kind has a hand-written external client in its own controller package, wired through a shared `internal/controller/kit`, as in `provider-checkmarx`. The kit carries `Value` (nil-safe dereference), `Time` (time to `metav1.Time`), `ExternalUUID` (external name parsed as a UUID with a clear error), `SecretValue` (referenced Secret value, empty is an error) and `Walk[T]`, the shared HAL pager used by `GlobalRole`, `ProjectRole`, `User`, `Project` and `CustomField`: it owns the missing-metadata error and the stop condition, while callers make the HTTP call and, inside their fetch function, check each page's status, reject a 2xx page without a body, and check per-item ids, so a missing body or an item without an id is an error naming the status. Controller test scaffolding is copied per kind package, with no shared test-helper package, as in provider-checkmarx.
 
@@ -296,8 +296,8 @@ All third-party actions are pinned by commit SHA. The `.golangci.yml` differs fr
 | `ci.yml` | push to `main`, pull_request | lint; check-diff; unit tests; envtest; image and xpkg build; script tests (bats, shellcheck); CRD breaking-change check (crd-breaking-changes) |
 | `e2e.yaml` | as in `provider-checkmarx`: push to `main`, `workflow_dispatch`, and pull requests carrying the `run-e2e` label; no `spec/` branch clause and no `target` dispatch input | kind e2e, section 11 |
 | `e2e-live.yaml` "Live End to End Testing" | push to `main`, `workflow_dispatch`; gated on repository secrets `IRIUSRISK_BASE_URL` and `IRIUSRISK_API_TOKEN`, skipping with a notice when either is missing | section 11 |
-| `publish-provider-package.yml` | push of a `v*` tag | builds from the tag; pushes `xpkg.upbound.io/cliftonz/provider-iriusrisk:<tag>` and `ghcr.io/cliftonz/provider-iriusrisk:<tag>`; runs `release-check.yml` |
-| `release-check.yml` | `workflow_call`, `workflow_dispatch` | the published package installs into kind from `xpkg.upbound.io`, becomes `Healthy`, and the `ProviderConfig` reconciles |
+| `publish-provider-package.yml` | push of a `v*` tag | builds from the tag; pushes `ghcr.io/cliftonz/provider-iriusrisk:<tag>`, and `xpkg.upbound.io/cliftonz/provider-iriusrisk:<tag>` when the `XPKG_ACCESS_ID` and `XPKG_TOKEN` secrets exist; runs `release-check.yml` regardless of the Upbound job; the failure `report` job covers `release-check`, so a failed release e2e opens an issue |
+| `release-check.yml` | `workflow_call`, `workflow_dispatch` | the published package installs into kind from `ghcr.io` (`make e2e-release`), becomes `Healthy`, and the `ProviderConfig` reconciles |
 | `spec-tracking.yml` | daily schedule, `workflow_dispatch`; gated on repository secrets `APP_CLIENT_ID` and `APP_PRIVATE_KEY`, skipping with a notice when either is missing | section 9; opens a pull request when a newer numbered spec version appears |
 | `simulate-tracking.yml` | weekly schedule, `workflow_dispatch` | runs the spec-tracking fetch, change detection, regeneration, breaking-change gate and changed-path check without opening a pull request |
 | `vulncheck.yml` | push to `main`, pull_request, daily schedule, `workflow_dispatch` | `make vulncheck`; a scheduled failure opens an issue |
@@ -308,7 +308,7 @@ Branch protection on `main` requires: lint, check-diff, unit tests, envtest, bui
 
 `spec-tracking.yml` follows `provider-opencve`:
 
-1. `hack/spec-fetch.sh` lists the numbered folders under `docs/v2/` of `iriusrisk/iriusrisk-api` and downloads `iriusrisk-api.yaml` from the highest numbered folder that has one; the chosen version is printed on stderr for the workflow log; folders holding only `index.html` (such as `2.8.0` and `latest`) are skipped.
+1. `hack/spec-fetch.sh` lists the numbered folders under `docs/v2/` of `iriusrisk/iriusrisk-api` and downloads `iriusrisk-api.yaml` from the highest numbered folder that has one; the chosen version is printed on stderr for the workflow log; folders holding only `index.html` are skipped (`2.8.0` and `latest` now hold the spec, R168).
 2. `hack/spec-changed.sh` compares the fetched file with `openapi/iriusrisk-v2.yaml` and reports `changed`, `old_version` and `new_version` from `info.version`.
 3. On a change the file replaces `openapi/iriusrisk-v2.yaml` and `make generate` regenerates the client.
 4. `make crd-breaking-changes` runs as a non-blocking gate; its outcome is written into the pull request body.
@@ -327,7 +327,7 @@ Versions are semver, starting at `v0.1.0`. While 0.x, a breaking CRD change bump
 |---|---|---|
 | Generation | diff check | Generated client, CRDs, deepcopy, method sets, resolvers |
 | Unit | `go test` with `httptest` fakes | One named test per behavior: external clients, the `api-token` header, the `/api/v2` path prefix on a host-only base URL, `ErrMalformedCredentials`, `ErrMissingCredentialsKey`, `ErrMissingAPIToken` and `apiToken` trimming, `ErrInvalidBaseURL`, redirects not followed, the 60-second timeout, the `kit.SecretValue` empty-value error, each HTTP status convention, each credential-document error, the panics on an unknown ProviderConfig kind and on factory failure, permission name resolution and bulk sync with `X-Irius-Async: false`, user role and business unit set sync, user enable and disable, the custom field type lookup, project tag joining and splitting, issue tracker profile publish and published-configuration comparison, sensitive input hash drift, singleton adoption and no-op delete, paging through every HAL list page, the custom field type match-count error, project custom field referenceId resolution, publish failure after create, built-in role skip, missing Secret errors |
-| CRD validation | envtest | Every CEL rule and length limit, including immutable fields, the `ApiSettings` `enableApi` rule, the `AuthenticationStrategies` one-active rule, the `IssueTrackerProfile` per-variant rules, the `EmailSettings` delivery server and port rules, and the `Project` tag rules |
+| CRD validation | envtest | Every CEL rule and length limit, including immutable fields, the `ApiSettings` `enableApi` rule, the `AuthenticationStrategies` one-active rule, the `IssueTrackerProfile` per-variant rules, the `EmailSettings` delivery server and port rules, the `Project` tag rules, and the `FeatureSettings` `searchableLibrariesWhitelist` rule that each entry is a lowercase UUID |
 | Scripts | bats, shellcheck | `hack/` scripts, including the spec-tracking scripts |
 | End to end | kind | Installs the package with placeholder credentials (base URL `https://iriusrisk.invalid`, token `e2e`, Secret `iriusrisk-credentials` in namespace `default`) under Crossplane 2.5.0 with the chart's default activation policy deleted; proves the safe-start runtime stays at zero replicas until the BusinessUnit MRD (`businessunits.businessunit.iriusrisk.m.clifton.quest`, activated by `test/harness/mrap.yaml`) is activated, scales up once it is, and that the `ProviderConfig` reconciles |
 | Live end to end | `e2e-live.yaml` | Gated on repository secrets `IRIUSRISK_BASE_URL` and `IRIUSRISK_API_TOKEN` being present; runs every example under `examples/namespaced` against the live tenant, including `User`, `IssueTrackerProfile` and the four singletons; no example carries the manual-intervention annotation. Every example identifier (`referenceId`, `name`, `username`, `email`) is prefixed `e2e-` so the live run never collides with tenant built-ins; the `CustomField` example keeps type `Text`; display names render the prefix as "E2E ", and the `User` example password placeholder satisfies a typical password policy. Accepted consequences: the singleton examples leave the tenant settings changed, and the `IssueTrackerProfile` example needs real tracker credentials in the tenant |
@@ -358,6 +358,8 @@ metadata:
     meta.crossplane.io/source: github.com/Cliftonz/provider-iriusrisk
     meta.crossplane.io/license: Apache-2.0
     friendly-name.meta.crossplane.io: Provider IriusRisk
+    meta.crossplane.io/description: Manages IriusRisk business units, roles, users, projects, custom fields, trust zones, security classifications, issue tracker profiles and instance settings through the IriusRisk API v2.
+    meta.crossplane.io/iconURI: data:image/png;base64,...
 spec:
   crossplane:
     version: ">=v2.0.0"
@@ -365,21 +367,23 @@ spec:
     - SafeStart
 ```
 
+The full `iconURI` data URI, the 256x256 PNG of iriusrisk.com's apple-touch-icon, lives in the file (R171).
+
 ## 13. Maintenance runbook
 
 Review and merge the pull requests opened by `spec-tracking.yml` (section 9); a failed breaking-change gate needs the `breaking-change` label before merge. Triage issues opened by `spec-tracking.yml` and `vulncheck.yml`. The "provider-checkmarx" mentions in `SPEC.md` and `docs/decisions.md` are deliberate provenance and stay; no code, test, script or manifest mentions it.
 
 ## 14. Upstream engagement
 
-Automation and agents never file issues, open PRs, comment, or react on repositories we do not own. Drafts for IriusRisk (spec defects such as the missing `404` responses, the missing `latest.yaml`, the integer `customDeliveryServer.username` on the email settings `PUT`, API bugs, each with a reproducer) go in `docs/upstream/`; the human reviews each and may file it from their own account. The `customDeliveryServer.username` draft is pending.
+Automation and agents never file issues, open PRs, comment, or react on repositories we do not own. Drafts for IriusRisk (spec defects such as the missing `404` responses, the integer `customDeliveryServer.username` on the email settings `PUT`, API bugs, each with a reproducer) go in `docs/upstream/`; the human reviews each and may file it from their own account. The `customDeliveryServer.username` draft is in `docs/upstream/email-settings-username-type.md` (R174).
 
 ## 15. Provisional decisions (revisit)
 
 Open items, each needing a human ruling or live verification:
 
-1. Verify against the live tenant before `v0.1.0` that `GET` by id answers `404` for an absent object; the vendored spec does not declare it (R21, R96).
-2. Package description annotation and icon.
-3. `EmailSettings` `customDeliveryServer.username` is built as a string through the `WithBody` variant because the vendored `PUT` schema types it as an integer; drop the override once upstream fixes the type. The upstream draft is pending (R116).
+1. Verify against the live tenant that `GET` by id answers `404` for an absent object; the vendored spec does not declare it (R21, R96). `v0.1.0` ships without live verification; this item and items 5 to 9 stay open for a later release once `IRIUSRISK_BASE_URL` and `IRIUSRISK_API_TOKEN` exist (R175).
+2. Resolved: package description annotation and icon (R171).
+3. `EmailSettings` `customDeliveryServer.username` is built as a string through the `WithBody` variant because the vendored `PUT` schema types it as an integer; drop the override once upstream fixes the type. The upstream draft is in `docs/upstream/email-settings-username-type.md` (R116, R174).
 4. `IssueTrackerProfile` `customFields` is out of `v0.1.0` and never sent (R137).
 5. Verify against the live tenant that `PUT /custom-fields/{id}` accepts the nil UUID sent for an unset `groupId` and `after` (R142).
 6. Verify that numeric `Project` custom field values sent as JSON strings are accepted (R162).

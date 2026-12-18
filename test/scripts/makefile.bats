@@ -11,10 +11,10 @@ load helpers
   [[ "$output" == *"VERSION is required"* ]]
 }
 
-@test "make e2e-release runs the harness against the published Upbound package" {
+@test "make e2e-release runs the harness against the published ghcr package" {
   run env -u VERSION -u MAKEFLAGS -u MAKELEVEL make -C "$ROOT" --no-print-directory -n e2e-release VERSION=v0.1.0
   [ "$status" -eq 0 ]
-  [[ "$output" == *"E2E_PACKAGE=xpkg.upbound.io/cliftonz/provider-iriusrisk:v0.1.0 test/harness/e2e.sh"* ]]
+  [[ "$output" == *"E2E_PACKAGE=ghcr.io/cliftonz/provider-iriusrisk:v0.1.0 test/harness/e2e.sh"* ]]
 }
 
 @test "Makefile pins Crossplane 2.5.0 for the control plane and the CLI" {

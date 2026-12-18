@@ -7,4 +7,4 @@ kind: Provider
 metadata:
   name: provider-iriusrisk
 spec:
-  package: xpkg.upbound.io/cliftonz/provider-iriusrisk:v0.1.0
+  package: ghcr.io/cliftonz/provider-iriusrisk:v0.1.0

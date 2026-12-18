@@ -15,7 +15,7 @@ Requires Docker, kind, kubectl and jq; run under bash (WSL Ubuntu or Linux).
 ```sh
 test/harness/up.sh     # create cluster if missing, write credentials
 test/harness/e2e.sh    # install Crossplane and the locally built provider, check the ProviderConfig
-E2E_PACKAGE=xpkg.upbound.io/cliftonz/provider-iriusrisk:v0.1.0 test/harness/e2e.sh   # same, with a published package
+E2E_PACKAGE=ghcr.io/cliftonz/provider-iriusrisk:v0.1.0 test/harness/e2e.sh   # same, with a published package
 test/harness/down.sh   # delete the cluster
 ```
 

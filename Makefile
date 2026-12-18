@@ -80,7 +80,7 @@ e2e-local:
 
 e2e-release:
 	$(if $(filter command line environment,$(origin VERSION)),,$(error VERSION is required, e.g. VERSION=v0.1.0))
-	@E2E_PACKAGE=xpkg.upbound.io/cliftonz/provider-iriusrisk:$(VERSION) test/harness/e2e.sh
+	@E2E_PACKAGE=ghcr.io/cliftonz/provider-iriusrisk:$(VERSION) test/harness/e2e.sh
 
 .PHONY: e2e.provider e2e-local e2e-release
 

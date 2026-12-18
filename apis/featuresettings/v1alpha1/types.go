@@ -38,6 +38,7 @@ type FeatureSettingsParameters struct {
 	ProjectRefValidationPattern *string `json:"projectRefValidationPattern,omitempty"`
 	// +optional
 	// +listType=set
+	// +kubebuilder:validation:items:Pattern=`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`
 	SearchableLibrariesWhitelist                                  []string `json:"searchableLibrariesWhitelist"`
 	IgnoreCustomFieldsValuesWhenImportingThreatsOrCountermeasures *bool    `json:"ignoreCustomFieldsValuesWhenImportingThreatsOrCountermeasures,omitempty"`
 	EnableEmbeddedProjects                                        *bool    `json:"enableEmbeddedProjects,omitempty"`

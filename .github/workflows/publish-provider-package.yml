@@ -134,7 +134,7 @@ jobs:
       - run: hack/push-xpkg.sh "xpkg.upbound.io/cliftonz/provider-iriusrisk:${TAG}"
 
   release-check:
-    needs: [gate, upbound, ghcr, release]
+    needs: [gate, ghcr, release]
     uses: ./.github/workflows/release-check.yml
     with:
       version: ${{ needs.gate.outputs.version }}
@@ -166,7 +166,7 @@ jobs:
           fi
 
   report:
-    needs: [gate, build, ghcr, upbound, release]
+    needs: [gate, build, ghcr, upbound, release, release-check]
     if: failure() && needs.gate.outputs.app == 'true'
     runs-on: ubuntu-24.04
     steps:

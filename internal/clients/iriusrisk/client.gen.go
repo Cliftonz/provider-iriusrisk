@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/oapi-codegen/nullable"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
@@ -122,6 +123,24 @@ func (e AuthStrategiesResponseSaml) Valid() bool {
 	case AuthStrategiesResponseSamlACTIVE:
 		return true
 	case AuthStrategiesResponseSamlINACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateAzureDevOpsProfileRequestAuthenticationMethod.
+const (
+	CreateAzureDevOpsProfileRequestAuthenticationMethodEntraId          CreateAzureDevOpsProfileRequestAuthenticationMethod = "entra-id"
+	CreateAzureDevOpsProfileRequestAuthenticationMethodUsernamePassword CreateAzureDevOpsProfileRequestAuthenticationMethod = "username-password"
+)
+
+// Valid indicates whether the value is a known member of the CreateAzureDevOpsProfileRequestAuthenticationMethod enum.
+func (e CreateAzureDevOpsProfileRequestAuthenticationMethod) Valid() bool {
+	switch e {
+	case CreateAzureDevOpsProfileRequestAuthenticationMethodEntraId:
+		return true
+	case CreateAzureDevOpsProfileRequestAuthenticationMethodUsernamePassword:
 		return true
 	default:
 		return false
@@ -344,21 +363,21 @@ func (e CustomFieldResponseItemProvider) Valid() bool {
 	}
 }
 
-// Defines values for CustomFieldRestrictionResponseRestrictionType.
+// Defines values for CustomFieldRestrictionType.
 const (
-	AcceptedValues CustomFieldRestrictionResponseRestrictionType = "accepted-values"
-	DefaultValue   CustomFieldRestrictionResponseRestrictionType = "default-value"
-	Mandatory      CustomFieldRestrictionResponseRestrictionType = "mandatory"
-	MaxLength      CustomFieldRestrictionResponseRestrictionType = "max-length"
-	MaxPrecision   CustomFieldRestrictionResponseRestrictionType = "max-precision"
-	MaxValue       CustomFieldRestrictionResponseRestrictionType = "max-value"
-	MinLength      CustomFieldRestrictionResponseRestrictionType = "min-length"
-	MinValue       CustomFieldRestrictionResponseRestrictionType = "min-value"
-	Pattern        CustomFieldRestrictionResponseRestrictionType = "pattern"
+	AcceptedValues CustomFieldRestrictionType = "accepted-values"
+	DefaultValue   CustomFieldRestrictionType = "default-value"
+	Mandatory      CustomFieldRestrictionType = "mandatory"
+	MaxLength      CustomFieldRestrictionType = "max-length"
+	MaxPrecision   CustomFieldRestrictionType = "max-precision"
+	MaxValue       CustomFieldRestrictionType = "max-value"
+	MinLength      CustomFieldRestrictionType = "min-length"
+	MinValue       CustomFieldRestrictionType = "min-value"
+	Pattern        CustomFieldRestrictionType = "pattern"
 )
 
-// Valid indicates whether the value is a known member of the CustomFieldRestrictionResponseRestrictionType enum.
-func (e CustomFieldRestrictionResponseRestrictionType) Valid() bool {
+// Valid indicates whether the value is a known member of the CustomFieldRestrictionType enum.
+func (e CustomFieldRestrictionType) Valid() bool {
 	switch e {
 	case AcceptedValues:
 		return true
@@ -398,6 +417,24 @@ func (e CustomFieldTypeResponseProvider) Valid() bool {
 	case CustomFieldTypeResponseProviderSystem:
 		return true
 	case CustomFieldTypeResponseProviderSystemSecurity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAzureDevOpsConfigurationResponseAuthenticationMethod.
+const (
+	GetAzureDevOpsConfigurationResponseAuthenticationMethodEntraId          GetAzureDevOpsConfigurationResponseAuthenticationMethod = "entra-id"
+	GetAzureDevOpsConfigurationResponseAuthenticationMethodUsernamePassword GetAzureDevOpsConfigurationResponseAuthenticationMethod = "username-password"
+)
+
+// Valid indicates whether the value is a known member of the GetAzureDevOpsConfigurationResponseAuthenticationMethod enum.
+func (e GetAzureDevOpsConfigurationResponseAuthenticationMethod) Valid() bool {
+	switch e {
+	case GetAzureDevOpsConfigurationResponseAuthenticationMethodEntraId:
+		return true
+	case GetAzureDevOpsConfigurationResponseAuthenticationMethodUsernamePassword:
 		return true
 	default:
 		return false
@@ -707,6 +744,24 @@ func (e ProjectResponseState) Valid() bool {
 	case Syncing:
 		return true
 	case SyncingDraft:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAzureDevOpsProfileRequestAuthenticationMethod.
+const (
+	UpdateAzureDevOpsProfileRequestAuthenticationMethodEntraId          UpdateAzureDevOpsProfileRequestAuthenticationMethod = "entra-id"
+	UpdateAzureDevOpsProfileRequestAuthenticationMethodUsernamePassword UpdateAzureDevOpsProfileRequestAuthenticationMethod = "username-password"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAzureDevOpsProfileRequestAuthenticationMethod enum.
+func (e UpdateAzureDevOpsProfileRequestAuthenticationMethod) Valid() bool {
+	switch e {
+	case UpdateAzureDevOpsProfileRequestAuthenticationMethodEntraId:
+		return true
+	case UpdateAzureDevOpsProfileRequestAuthenticationMethodUsernamePassword:
 		return true
 	default:
 		return false
@@ -1065,6 +1120,20 @@ type BadRequestError struct {
 
 // CreateAzureDevOpsProfileRequest AzureDevOps configuration.
 type CreateAzureDevOpsProfileRequest struct {
+	// AuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+	AuthenticationMethod *CreateAzureDevOpsProfileRequestAuthenticationMethod `json:"authenticationMethod,omitempty"`
+
+	// ClientId Client id used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: ae5ab4ae-2d26-4f3e-97d5-d5c2c9470ff6
+	ClientId *string `json:"clientId,omitempty"`
+
+	// ClientSecret Client secret used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: A4D8Q~gDJdw-LGQK_ADfNyu1Zk6U3-_EgQP58bUi
+	ClientSecret *string `json:"clientSecret,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string             `json:"closedIssueStates,omitempty"`
 	CustomFields      *[]CustomFieldRequest `json:"customFields,omitempty"`
 
@@ -1074,13 +1143,17 @@ type CreateAzureDevOpsProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified.
 	//
 	// Example: securePassword123.!
-	Password       *string   `json:"password,omitempty"`
+	Password *string `json:"password,omitempty"`
+
+	// PriorityLevels List of priority levels in ascending order. If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
 	PriorityLevels *[]string `json:"priorityLevels,omitempty"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
@@ -1101,10 +1174,21 @@ type CreateAzureDevOpsProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
-	SeverityLevels      *[]string `json:"severityLevels,omitempty"`
-	Tags                *[]string `json:"tags,omitempty"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels *[]string `json:"severityLevels,omitempty"`
+
+	// Tags List of tags to be used in the work item.
+	Tags *[]string `json:"tags,omitempty"`
+
+	// TenantId Tenant id used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: e1c1f73d-4c24-465d-88ee-b21d63240f7e
+	TenantId *string `json:"tenantId,omitempty"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -1121,6 +1205,9 @@ type CreateAzureDevOpsProfileRequest struct {
 	// Example: Bug
 	WorkItemType *string `json:"workItemType,omitempty"`
 }
+
+// CreateAzureDevOpsProfileRequestAuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+type CreateAzureDevOpsProfileRequestAuthenticationMethod string
 
 // CreateAzureDevOpsProfileRequestIssueTrackerType The Issue tracker type used. Currently supported.
 type CreateAzureDevOpsProfileRequestIssueTrackerType string
@@ -1216,6 +1303,11 @@ type CreateCustomFieldRequest struct {
 	Visible *bool `json:"visible,omitempty"`
 }
 
+// CreateIssueTrackerProfileRequest defines model for CreateIssueTrackerProfileRequest.
+type CreateIssueTrackerProfileRequest struct {
+	IssueTrackerType string `json:"issueTrackerType"`
+}
+
 // CreateJiraIssueTrackerProfileRequest Jira configuration.
 type CreateJiraIssueTrackerProfileRequest struct {
 	// AllowOverride Allow to override the existing issue tracker configuration from project settings.
@@ -1225,14 +1317,18 @@ type CreateJiraIssueTrackerProfileRequest struct {
 
 	// AuthenticationMethod This field is used to identify the method to use in issue tracker, when "token" is set the token field would be required but with authentication method "username-password" the username and password fields will be required to use the Jira API.
 	AuthenticationMethod *CreateJiraIssueTrackerProfileRequestAuthenticationMethod `json:"authenticationMethod,omitempty"`
-	ClosedIssueStates    *[]string                                                 `json:"closedIssueStates,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
+	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// ClosedIssueStatesField Sets whether the type of status in field closedIssueStates is workflow or resolution
 	//
 	// Example: resolution
-	ClosedIssueStatesField       *CreateJiraIssueTrackerProfileRequestClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
-	CountermeasureManualPriority *[]string                                                   `json:"countermeasureManualPriority,omitempty"`
-	CustomFields                 *[]CustomFieldRequest                                       `json:"customFields,omitempty"`
+	ClosedIssueStatesField *CreateJiraIssueTrackerProfileRequestClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
+
+	// CountermeasureManualPriority List of priorities in ascending order user when the priorityStrategy is set as manual.
+	CountermeasureManualPriority *[]string             `json:"countermeasureManualPriority,omitempty"`
+	CustomFields                 *[]CustomFieldRequest `json:"customFields,omitempty"`
 
 	// IssueLinkType Define how IriusRisk relate automatically issues created in issue tracker between related objects. For instance, linking in issue tracker the countermeasures' issues with the issue of their related weakness.
 	//
@@ -1250,7 +1346,9 @@ type CreateJiraIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified. The value of password will be used if the authentication method is "username-password".
@@ -1279,7 +1377,9 @@ type CreateJiraIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// RejectedIssueStatesField Sets whether the type of status in field rejectedIssueStates is workflow or resolution
@@ -1335,7 +1435,7 @@ type CreateProjectRequest struct {
 	// CustomFields Project's custom fields. This field is not included in the response if its value is null.
 	//
 	// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
-	CustomFields CustomFields `json:"customFields"`
+	CustomFields CustomFieldsValuesRequest `json:"customFields"`
 
 	// Description Project's description.
 	//
@@ -1366,7 +1466,9 @@ type CreateRallyIssueTrackerProfileRequest struct {
 	// ApiAccessKey API access key used to connect with the issue tracker.
 	//
 	// Example: _1234567890AaBbCcDdEeFfGgHh1234567890AaB
-	ApiAccessKey      *string   `json:"apiAccessKey,omitempty"`
+	ApiAccessKey *string `json:"apiAccessKey,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// DefaultValueForMandatoryFields The value to be applied by default for mandatory custom fields configured in the issue tracker.
@@ -1380,9 +1482,13 @@ type CreateRallyIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
-	PriorityLevels  *[]string `json:"priorityLevels,omitempty"`
+
+	// PriorityLevels List of priority levels in ascending order.If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
+	PriorityLevels *[]string `json:"priorityLevels,omitempty"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
 	//
@@ -1402,10 +1508,16 @@ type CreateRallyIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
-	SeverityLevels      *[]string `json:"severityLevels,omitempty"`
-	Tags                *[]string `json:"tags,omitempty"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels *[]string `json:"severityLevels,omitempty"`
+
+	// Tags List of tags to be used in the issues.
+	Tags *[]string `json:"tags,omitempty"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -1464,6 +1576,7 @@ type CreateSecurityClassificationRequest struct {
 
 // CreateServiceNowIssueTrackerProfileRequest ServiceNow configuration.
 type CreateServiceNowIssueTrackerProfileRequest struct {
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// CommentsColumn Name for the column where the comments are stored.
@@ -1478,7 +1591,9 @@ type CreateServiceNowIssueTrackerProfileRequest struct {
 
 	// IssueTrackerType The Issue tracker type used. Currently supported.
 	IssueTrackerType CreateServiceNowIssueTrackerProfileRequestIssueTrackerType `json:"issueTrackerType"`
-	Labels           *[]string                                                  `json:"labels,omitempty"`
+
+	// Labels List of labels to be used in the issues.
+	Labels *[]string `json:"labels,omitempty"`
 
 	// LabelsColumn Name for the column where the labels are stored.
 	//
@@ -1488,7 +1603,9 @@ type CreateServiceNowIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified.
@@ -1519,14 +1636,18 @@ type CreateServiceNowIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// StandardColumn Name for the column where the standards are stored.
 	//
 	// Example: column-1
-	StandardColumn *string   `json:"standardColumn,omitempty"`
-	Standards      *[]string `json:"standards,omitempty"`
+	StandardColumn *string `json:"standardColumn,omitempty"`
+
+	// Standards List of standards to be included in the issue.
+	Standards *[]string `json:"standards,omitempty"`
 
 	// StateColumn Name for the column where the state value is stored.
 	//
@@ -1635,7 +1756,7 @@ type CustomDeliveryServerRequest struct {
 	Username *int32 `json:"username,omitempty"`
 }
 
-// CustomDeliveryServerResponse The configuration set for the custom delivery of emails.
+// CustomDeliveryServerResponse defines model for CustomDeliveryServerResponse.
 type CustomDeliveryServerResponse struct {
 	// EnableSSLTLS If SSL/TLS must be used to connect to the custom email server.
 	//
@@ -1781,16 +1902,13 @@ type CustomFieldResponseItemProvider string
 // CustomFieldRestrictionResponse Defines a custom field restriction.
 type CustomFieldRestrictionResponse struct {
 	// RestrictionType Type of the restriction.
-	RestrictionType CustomFieldRestrictionResponseRestrictionType `json:"restrictionType"`
+	RestrictionType CustomFieldRestrictionType `json:"restrictionType"`
 
 	// Value Value for the restriction.
 	//
 	// Example: true
 	Value CustomFieldRestrictionResponse_Value `json:"value"`
 }
-
-// CustomFieldRestrictionResponseRestrictionType Type of the restriction.
-type CustomFieldRestrictionResponseRestrictionType string
 
 // CustomFieldRestrictionResponseValue0 defines model for CustomFieldRestrictionResponse.Value.0.
 type CustomFieldRestrictionResponseValue0 = string
@@ -1813,6 +1931,9 @@ type CustomFieldRestrictionResponseValue4 = []string
 type CustomFieldRestrictionResponse_Value struct {
 	union json.RawMessage
 }
+
+// CustomFieldRestrictionType defines model for CustomFieldRestrictionType.
+type CustomFieldRestrictionType string
 
 // CustomFieldType defines model for CustomFieldType.
 type CustomFieldType struct {
@@ -1871,6 +1992,20 @@ type CustomFieldTypeResponse struct {
 //
 // Example: custom
 type CustomFieldTypeResponseProvider string
+
+// CustomFieldsValuesRequest The custom field values for the entity
+//
+// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
+type CustomFieldsValuesRequest struct {
+	CustomFieldValues *map[string]any `json:"customFieldValues,omitempty"`
+}
+
+// CustomFieldsValuesResponse The custom field values for the entity
+//
+// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
+type CustomFieldsValuesResponse struct {
+	CustomFieldValues *map[string]any `json:"customFieldValues,omitempty"`
+}
 
 // FeatureSettingsRequest defines model for FeatureSettingsRequest.
 type FeatureSettingsRequest struct {
@@ -1973,10 +2108,10 @@ type FeatureSettingsRequest struct {
 	MinRiskProfile int32 `json:"minRiskProfile"`
 
 	// ProjectRefValidationPattern Defines the validation pattern to apply to project references.
-	//
-	// Example: true
-	ProjectRefValidationPattern  string `json:"projectRefValidationPattern"`
-	SearchableLibrariesWhitelist []any  `json:"searchableLibrariesWhitelist"`
+	ProjectRefValidationPattern string `json:"projectRefValidationPattern"`
+
+	// SearchableLibrariesWhitelist Defines the list of libraries that can be searched for threats and countermeasures.
+	SearchableLibrariesWhitelist []openapi_types.UUID `json:"searchableLibrariesWhitelist"`
 
 	// ShowImportTemplateOnMainQuestionnaire Defines if IriusRisk must show the import template tab on the main questionnaire.
 	//
@@ -2092,8 +2227,6 @@ type FeatureSettingsResponse struct {
 	MinRiskProfile *int32 `json:"minRiskProfile,omitempty"`
 
 	// ProjectRefValidationPattern Defines the validation pattern to apply to project references.
-	//
-	// Example: true
 	ProjectRefValidationPattern  *string                    `json:"projectRefValidationPattern,omitempty"`
 	SearchableLibrariesWhitelist *[]SettingsLibraryResponse `json:"searchableLibrariesWhitelist,omitempty"`
 
@@ -2173,15 +2306,33 @@ type ForbiddenError struct {
 
 // GetAzureDevOpsConfigurationResponse AzureDevOps configuration.
 type GetAzureDevOpsConfigurationResponse struct {
-	AvailablePriorities    *[]string                                 `json:"availablePriorities,omitempty"`
-	AvailableSeverities    *[]string                                 `json:"availableSeverities,omitempty"`
-	AvailableStatuses      *[]string                                 `json:"availableStatuses,omitempty"`
-	AvailableWorkItemTypes *[]string                                 `json:"availableWorkItemTypes,omitempty"`
-	ClosedIssueStates      *[]string                                 `json:"closedIssueStates,omitempty"`
-	CustomFields           *[]IssueTrackerProfileCustomFieldResponse `json:"customFields,omitempty"`
+	// AuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+	AuthenticationMethod *GetAzureDevOpsConfigurationResponseAuthenticationMethod `json:"authenticationMethod,omitempty"`
+
+	// AvailablePriorities List of available priority levels.
+	AvailablePriorities *[]string `json:"availablePriorities,omitempty"`
+
+	// AvailableSeverities List of available severity levels.
+	AvailableSeverities *[]string `json:"availableSeverities,omitempty"`
+
+	// AvailableStatuses List of available statuses.
+	AvailableStatuses *[]string `json:"availableStatuses,omitempty"`
+
+	// AvailableWorkItemTypes List of available work item types.
+	AvailableWorkItemTypes *[]string `json:"availableWorkItemTypes,omitempty"`
+
+	// ClientId ClientId used to connect with the issue tracker. Used when 'authenticationMethod' is 'oauth'.
+	ClientId *string `json:"clientId,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
+	ClosedIssueStates *[]string                                 `json:"closedIssueStates,omitempty"`
+	CustomFields      *[]IssueTrackerProfileCustomFieldResponse `json:"customFields,omitempty"`
 
 	// FetchInformation Contains the information on previous fetch attempts.
 	FetchInformation *IssueTrackerFetchInformation `json:"fetchInformation,omitempty"`
+
+	// IsClientSecretSet Indicates if there is a client secret set to connect with the issue tracker. Used when 'authenticationMethod' is 'oauth'.
+	IsClientSecretSet *bool `json:"isClientSecretSet,omitempty"`
 
 	// IsPasswordSet Indicates if a password is set to connect with the issue tracker.
 	IsPasswordSet *bool `json:"isPasswordSet,omitempty"`
@@ -2198,9 +2349,13 @@ type GetAzureDevOpsConfigurationResponse struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
-	PriorityLevels  *[]string `json:"priorityLevels,omitempty"`
+
+	// PriorityLevels List of priority levels in ascending order. If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
+	PriorityLevels *[]string `json:"priorityLevels,omitempty"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
 	//
@@ -2215,10 +2370,19 @@ type GetAzureDevOpsConfigurationResponse struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
-	SeverityLevels      *[]string `json:"severityLevels,omitempty"`
-	Tags                *[]string `json:"tags,omitempty"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels *[]string `json:"severityLevels,omitempty"`
+
+	// Tags List of tags to be used in the work item.
+	Tags *[]string `json:"tags,omitempty"`
+
+	// TenantId TenantId used to connect with the issue tracker. Used when 'authenticationMethod' is 'oauth'.
+	TenantId *string `json:"tenantId,omitempty"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -2235,6 +2399,9 @@ type GetAzureDevOpsConfigurationResponse struct {
 	// Example: Bug
 	WorkItemType *string `json:"workItemType,omitempty"`
 }
+
+// GetAzureDevOpsConfigurationResponseAuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+type GetAzureDevOpsConfigurationResponseAuthenticationMethod string
 
 // GetBusinessUnitResponse The business unit details.
 type GetBusinessUnitResponse struct {
@@ -2282,7 +2449,9 @@ type GetBusinessUnitTreeResponse struct {
 	// Name Name of the business unit.
 	//
 	// Example: My company department
-	Name  *string                        `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
+
+	// Nodes Collection of business units inside the business unit
 	Nodes *[]GetBusinessUnitTreeResponse `json:"nodes,omitempty"`
 
 	// TotalNodes Total number of business units inside the business unit
@@ -2414,19 +2583,31 @@ type GetJiraConfigurationResponse struct {
 	AllowOverride *bool `json:"allowOverride,omitempty"`
 
 	// AuthenticationMethod This field is used to identify the method to use in issue tracker, when "token" is set the token field would be required but with authentication method "username-password" the username and password fields will be required to use the Jira API.
-	AuthenticationMethod      *GetJiraConfigurationResponseAuthenticationMethod `json:"authenticationMethod,omitempty"`
-	AvailableIssueResolutions *[]string                                         `json:"availableIssueResolutions,omitempty"`
-	AvailableIssueStates      *[]string                                         `json:"availableIssueStates,omitempty"`
-	AvailableIssueTypes       *[]string                                         `json:"availableIssueTypes,omitempty"`
-	AvailablePriorities       *[]string                                         `json:"availablePriorities,omitempty"`
-	ClosedIssueStates         *[]string                                         `json:"closedIssueStates,omitempty"`
+	AuthenticationMethod *GetJiraConfigurationResponseAuthenticationMethod `json:"authenticationMethod,omitempty"`
+
+	// AvailableIssueResolutions Available issue resolutions in Jira, a resolution is a way in which an issue can be closed
+	AvailableIssueResolutions *[]string `json:"availableIssueResolutions,omitempty"`
+
+	// AvailableIssueStates Available issue states in Jira, the state represent the position of an issue in its workflow
+	AvailableIssueStates *[]string `json:"availableIssueStates,omitempty"`
+
+	// AvailableIssueTypes Available types of the issue.
+	AvailableIssueTypes *[]string `json:"availableIssueTypes,omitempty"`
+
+	// AvailablePriorities Priorities available.
+	AvailablePriorities *[]string `json:"availablePriorities,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
+	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// ClosedIssueStatesField Sets whether the type of status in field closedIssueStates is workflow or resolution
 	//
 	// Example: resolution
-	ClosedIssueStatesField       *GetJiraConfigurationResponseClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
-	CountermeasureManualPriority *[]string                                           `json:"countermeasureManualPriority,omitempty"`
-	CustomFields                 *[]IssueTrackerProfileCustomFieldResponse           `json:"customFields,omitempty"`
+	ClosedIssueStatesField *GetJiraConfigurationResponseClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
+
+	// CountermeasureManualPriority List of priorities in ascending order user when the priorityStrategy is set as manual.
+	CountermeasureManualPriority *[]string                                 `json:"countermeasureManualPriority,omitempty"`
+	CustomFields                 *[]IssueTrackerProfileCustomFieldResponse `json:"customFields,omitempty"`
 
 	// FetchInformation Contains the information on previous fetch attempts.
 	FetchInformation *IssueTrackerFetchInformation `json:"fetchInformation,omitempty"`
@@ -2459,7 +2640,9 @@ type GetJiraConfigurationResponse struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// PriorityStrategy Strategy priority set to the issues.
@@ -2478,7 +2661,9 @@ type GetJiraConfigurationResponse struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// RejectedIssueStatesField Sets whether the type of status in field rejectedIssueStates is workflow or resolution
@@ -2526,7 +2711,9 @@ type GetRallySoftwareConfigurationResponse struct {
 	// AllowOverride Allow to override the existing issue tracker configuration from project settings.
 	//
 	// Example: true
-	AllowOverride     *bool     `json:"allowOverride,omitempty"`
+	AllowOverride *bool `json:"allowOverride,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// DefaultValueForMandatoryFields The value to be applied by default for mandatory custom fields configured in the issue tracker.
@@ -2552,9 +2739,13 @@ type GetRallySoftwareConfigurationResponse struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
-	PriorityLevels  *[]string `json:"priorityLevels,omitempty"`
+
+	// PriorityLevels List of priority levels in ascending order. If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
+	PriorityLevels *[]string `json:"priorityLevels,omitempty"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
 	//
@@ -2569,10 +2760,16 @@ type GetRallySoftwareConfigurationResponse struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
-	SeverityLevels      *[]string `json:"severityLevels,omitempty"`
-	Tags                *[]string `json:"tags,omitempty"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels *[]string `json:"severityLevels,omitempty"`
+
+	// Tags List of tags to be used in the issues.
+	Tags *[]string `json:"tags,omitempty"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -2582,10 +2779,17 @@ type GetRallySoftwareConfigurationResponse struct {
 
 // GetServiceNowConfigurationResponse ServiceNow configuration.
 type GetServiceNowConfigurationResponse struct {
-	AvailableColumns   *[]ServiceNowResponse `json:"availableColumns,omitempty"`
-	AvailableStandards *[]string             `json:"availableStandards,omitempty"`
-	AvailableTables    *[]string             `json:"availableTables,omitempty"`
-	ClosedIssueStates  *[]string             `json:"closedIssueStates,omitempty"`
+	// AvailableColumns List of the columns in the table and the available values.
+	AvailableColumns *[]ServiceNowResponse `json:"availableColumns,omitempty"`
+
+	// AvailableStandards Standards in the system that can be used in the configuration.
+	AvailableStandards *[]string `json:"availableStandards,omitempty"`
+
+	// AvailableTables List of tables in the connected ServiceNow instance.
+	AvailableTables *[]string `json:"availableTables,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
+	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// CommentsColumn Name for the column where the comments are stored.
 	//
@@ -2612,8 +2816,10 @@ type GetServiceNowConfigurationResponse struct {
 	// LabelColumn Name for the column where the labels are stored.
 	//
 	// Example: column-1
-	LabelColumn *string   `json:"labelColumn,omitempty"`
-	Labels      *[]string `json:"labels,omitempty"`
+	LabelColumn *string `json:"labelColumn,omitempty"`
+
+	// Labels List of labels to be used in the issues.
+	Labels *[]string `json:"labels,omitempty"`
 
 	// Migrated Indicates if a configuration has been migrated from a previous configuration.
 	Migrated *bool `json:"migrated,omitempty"`
@@ -2621,7 +2827,9 @@ type GetServiceNowConfigurationResponse struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// PriorityColumn Name for the column where the priority is stored.
@@ -2642,14 +2850,18 @@ type GetServiceNowConfigurationResponse struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// StandardColumn Name for the column where the standards are stored.
 	//
 	// Example: column-1
-	StandardColumn *string   `json:"standardColumn,omitempty"`
-	Standards      *[]string `json:"standards,omitempty"`
+	StandardColumn *string `json:"standardColumn,omitempty"`
+
+	// Standards List of standards to be included in the issue.
+	Standards *[]string `json:"standards,omitempty"`
 
 	// StateColumn Name for the column where the state value is stored.
 	//
@@ -2783,7 +2995,7 @@ type GlobalRoleResponse struct {
 	UnderscoreLinks *Links `json:"_links,omitempty"`
 
 	// CustomFieldPermissions List of custom field permissions granted to the role.
-	CustomFieldPermissions *CustomFieldPermissions `json:"customFieldPermissions,omitempty"`
+	CustomFieldPermissions *Permissions `json:"customFieldPermissions,omitempty"`
 
 	// Description Description of the role.
 	//
@@ -2791,7 +3003,7 @@ type GlobalRoleResponse struct {
 	Description *string `json:"description,omitempty"`
 
 	// GlobalPermissions List of global permissions granted to the role.
-	GlobalPermissions *GlobalPermissions `json:"globalPermissions,omitempty"`
+	GlobalPermissions *Permissions `json:"globalPermissions,omitempty"`
 
 	// Id Unique identifier of the role.
 	//
@@ -2921,14 +3133,14 @@ type IssueTrackerType string
 
 // Link defines model for Link.
 type Link struct {
-	Deprecation *string `json:"deprecation,omitempty"`
-	Href        *string `json:"href,omitempty"`
-	Hreflang    *string `json:"hreflang,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	Profile     *string `json:"profile,omitempty"`
-	Templated   *bool   `json:"templated,omitempty"`
-	Title       *string `json:"title,omitempty"`
-	Type        *string `json:"type,omitempty"`
+	Deprecation nullable.Nullable[string] `json:"deprecation,omitempty"`
+	Href        *string                   `json:"href,omitempty"`
+	Hreflang    nullable.Nullable[string] `json:"hreflang,omitempty"`
+	Name        nullable.Nullable[string] `json:"name,omitempty"`
+	Profile     nullable.Nullable[string] `json:"profile,omitempty"`
+	Templated   *bool                     `json:"templated,omitempty"`
+	Title       nullable.Nullable[string] `json:"title,omitempty"`
+	Type        nullable.Nullable[string] `json:"type,omitempty"`
 }
 
 // Links defines model for Links.
@@ -3167,6 +3379,11 @@ type PermissionResponse struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// Permissions defines model for Permissions.
+type Permissions struct {
+	UnderscoreLinks *Links `json:"_links,omitempty"`
+}
+
 // ProjectResponse The project associated to id
 type ProjectResponse struct {
 	UnderscoreLinks *Links `json:"_links,omitempty"`
@@ -3174,7 +3391,7 @@ type ProjectResponse struct {
 	// CustomFields Project's custom fields. This field is not included in the response if its value is null.
 	//
 	// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
-	CustomFields *CustomFields `json:"customFields,omitempty"`
+	CustomFields *CustomFieldsValuesResponse `json:"customFields,omitempty"`
 
 	// Description Project's description.
 	//
@@ -3213,7 +3430,7 @@ type ProjectResponse struct {
 	Operation *ProjectResponseOperation `json:"operation,omitempty"`
 
 	// ReadOnly Whether a project can be edited or not.
-	ReadOnly *bool `json:"readOnly,omitempty"`
+	ReadOnly nullable.Nullable[bool] `json:"readOnly,omitempty"`
 
 	// ReferenceId Project's reference.
 	//
@@ -3345,6 +3562,7 @@ type SecurityClassificationResponse struct {
 
 // ServiceNowResponse List of the columns in the table and the available values.
 type ServiceNowResponse struct {
+	// AvailableValues List of the available values to use in this column.
 	AvailableValues *[]string `json:"availableValues,omitempty"`
 
 	// CanBeUsedForComments Indicates if this column can be used to save the comments.
@@ -3379,7 +3597,7 @@ type SettingsLibraryResponse struct {
 	Uuid *openapi_types.UUID `json:"uuid,omitempty"`
 }
 
-// SettingsUserResponse Defines who is the default owner for threats and countermeasures.
+// SettingsUserResponse defines model for SettingsUserResponse.
 type SettingsUserResponse struct {
 	// FullName The full name of the user.
 	//
@@ -3523,6 +3741,20 @@ type UnauthorizedError struct {
 
 // UpdateAzureDevOpsProfileRequest AzureDevOps configuration.
 type UpdateAzureDevOpsProfileRequest struct {
+	// AuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+	AuthenticationMethod *UpdateAzureDevOpsProfileRequestAuthenticationMethod `json:"authenticationMethod,omitempty"`
+
+	// ClientId Client id used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: ae5ab4ae-2d26-4f3e-97d5-d5c2c9470ff6
+	ClientId *string `json:"clientId,omitempty"`
+
+	// ClientSecret Client secret used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: A4D8Q~gDJdw-LGQK_ADfNyu1Zk6U3-_EgQP58bUi
+	ClientSecret *string `json:"clientSecret,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string             `json:"closedIssueStates,omitempty"`
 	CustomFields      *[]CustomFieldRequest `json:"customFields,omitempty"`
 
@@ -3532,13 +3764,17 @@ type UpdateAzureDevOpsProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified.
 	//
 	// Example: securePassword123.!
-	Password       *string   `json:"password,omitempty"`
+	Password *string `json:"password,omitempty"`
+
+	// PriorityLevels List of priority levels in ascending order. If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
 	PriorityLevels *[]string `json:"priorityLevels,omitempty"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
@@ -3559,10 +3795,21 @@ type UpdateAzureDevOpsProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       *string   `json:"proxyUsername,omitempty"`
+	ProxyUsername *string `json:"proxyUsername,omitempty"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
-	SeverityLevels      *[]string `json:"severityLevels,omitempty"`
-	Tags                *[]string `json:"tags,omitempty"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels *[]string `json:"severityLevels,omitempty"`
+
+	// Tags List of tags to be used in the work item.
+	Tags *[]string `json:"tags,omitempty"`
+
+	// TenantId Tenant id used to generate the oauth token to authenticate in the connections with the issue tracker.
+	//
+	// Example: e1c1f73d-4c24-465d-88ee-b21d63240f7e
+	TenantId *string `json:"tenantId,omitempty"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -3579,6 +3826,9 @@ type UpdateAzureDevOpsProfileRequest struct {
 	// Example: Bug
 	WorkItemType *string `json:"workItemType,omitempty"`
 }
+
+// UpdateAzureDevOpsProfileRequestAuthenticationMethod Defines the issue tracker authentication method. If set to "entra-id", then tenantId, clientId, and clientSecret are mandatory. If set to "username-password", username and password must be provided.
+type UpdateAzureDevOpsProfileRequestAuthenticationMethod string
 
 // UpdateAzureDevOpsProfileRequestIssueTrackerType The Issue tracker type used. Currently supported.
 type UpdateAzureDevOpsProfileRequestIssueTrackerType string
@@ -3690,6 +3940,11 @@ type UpdateEmailSettingsRequest struct {
 // Example: iriusrisk
 type UpdateEmailSettingsRequestDeliveryServer string
 
+// UpdateIssueTrackerProfileRequest defines model for UpdateIssueTrackerProfileRequest.
+type UpdateIssueTrackerProfileRequest struct {
+	IssueTrackerType string `json:"issueTrackerType"`
+}
+
 // UpdateJiraIssueTrackerProfileRequest Jira configuration.
 type UpdateJiraIssueTrackerProfileRequest struct {
 	// AllowOverride Allow to override the existing issue tracker configuration from project settings.
@@ -3699,14 +3954,18 @@ type UpdateJiraIssueTrackerProfileRequest struct {
 
 	// AuthenticationMethod This field is used to identify the method to use in issue tracker, when "token" is set the token field would be required but with authentication method "username-password" the username and password fields will be required to use the Jira API.
 	AuthenticationMethod UpdateJiraIssueTrackerProfileRequestAuthenticationMethod `json:"authenticationMethod"`
-	ClosedIssueStates    *[]string                                                `json:"closedIssueStates,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
+	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// ClosedIssueStatesField Sets whether the type of status in field closedIssueStates is workflow or resolution
 	//
 	// Example: resolution
-	ClosedIssueStatesField       *UpdateJiraIssueTrackerProfileRequestClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
-	CountermeasureManualPriority *[]string                                                   `json:"countermeasureManualPriority,omitempty"`
-	CustomFields                 *[]CustomFieldRequest                                       `json:"customFields,omitempty"`
+	ClosedIssueStatesField *UpdateJiraIssueTrackerProfileRequestClosedIssueStatesField `json:"closedIssueStatesField,omitempty"`
+
+	// CountermeasureManualPriority List of priorities in ascending order user when the priorityStrategy is set as manual.
+	CountermeasureManualPriority *[]string             `json:"countermeasureManualPriority,omitempty"`
+	CustomFields                 *[]CustomFieldRequest `json:"customFields,omitempty"`
 
 	// IssueLinkType Define how IriusRisk relate automatically issues created in issue tracker between related objects. For instance, linking in issue tracker the countermeasures' issues with the issue of their related weakness.
 	//
@@ -3724,7 +3983,9 @@ type UpdateJiraIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified. The value of password will be used if the authentication method is "username-password".
@@ -3753,7 +4014,9 @@ type UpdateJiraIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       string    `json:"proxyUsername"`
+	ProxyUsername string `json:"proxyUsername"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// RejectedIssueStatesField Sets whether the type of status in field rejectedIssueStates is workflow or resolution
@@ -3809,7 +4072,7 @@ type UpdateProjectRequest struct {
 	// CustomFields Project's custom fields. This field is not included in the response if its value is null.
 	//
 	// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
-	CustomFields CustomFields `json:"customFields"`
+	CustomFields CustomFieldsValuesRequest `json:"customFields"`
 
 	// Description Project's description.
 	//
@@ -3840,7 +4103,9 @@ type UpdateRallyIssueTrackerProfileRequest struct {
 	// ApiAccessKey API access key used to connect with the issue tracker.
 	//
 	// Example: _1234567890AaBbCcDdEeFfGgHh1234567890AaB
-	ApiAccessKey      *string  `json:"apiAccessKey,omitempty"`
+	ApiAccessKey *string `json:"apiAccessKey,omitempty"`
+
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates []string `json:"closedIssueStates"`
 
 	// DefaultValueForMandatoryFields The value to be applied by default for mandatory custom fields configured in the issue tracker.
@@ -3854,9 +4119,13 @@ type UpdateRallyIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string   `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates []string `json:"openIssueStates"`
-	PriorityLevels  []string `json:"priorityLevels"`
+
+	// PriorityLevels List of priority levels in ascending order.If not specified the full list of priorities in the configured instance will be used. Priority will be assigned based in the countermeasure or threat risk.
+	PriorityLevels []string `json:"priorityLevels"`
 
 	// ProjectId Name or identifier for the project in the issue tracker server.
 	//
@@ -3876,10 +4145,16 @@ type UpdateRallyIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       string   `json:"proxyUsername"`
+	ProxyUsername string `json:"proxyUsername"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates []string `json:"rejectedIssueStates"`
-	SeverityLevels      []string `json:"severityLevels"`
-	Tags                []string `json:"tags"`
+
+	// SeverityLevels List of severity levels in ascending order. If not specified the full list of severities in the configured instance will be used. Severity will be assigned based in the countermeasure or threat risk.
+	SeverityLevels []string `json:"severityLevels"`
+
+	// Tags List of tags to be used in the issues.
+	Tags []string `json:"tags"`
 
 	// Url URL used to connect with the issue tracker.
 	//
@@ -3933,6 +4208,7 @@ type UpdateSecurityClassificationRequest struct {
 
 // UpdateServiceNowIssueTrackerProfileRequest ServiceNow configuration.
 type UpdateServiceNowIssueTrackerProfileRequest struct {
+	// ClosedIssueStates States configured in the issue tracker that represent a closed issue.
 	ClosedIssueStates *[]string `json:"closedIssueStates,omitempty"`
 
 	// CommentsColumn Name for the column where the comments are stored.
@@ -3947,7 +4223,9 @@ type UpdateServiceNowIssueTrackerProfileRequest struct {
 
 	// IssueTrackerType The Issue tracker type used. Currently supported.
 	IssueTrackerType UpdateServiceNowIssueTrackerProfileRequestIssueTrackerType `json:"issueTrackerType"`
-	Labels           *[]string                                                  `json:"labels,omitempty"`
+
+	// Labels List of labels to be used in the issues.
+	Labels *[]string `json:"labels,omitempty"`
 
 	// LabelsColumn Name for the column where the labels are stored.
 	//
@@ -3957,7 +4235,9 @@ type UpdateServiceNowIssueTrackerProfileRequest struct {
 	// Name Human-readable name for the profile.
 	//
 	// Example: Issue Tracker Test profile
-	Name            string    `json:"name"`
+	Name string `json:"name"`
+
+	// OpenIssueStates States configured in the issue tracker that represent an open issue.
 	OpenIssueStates *[]string `json:"openIssueStates,omitempty"`
 
 	// Password Password used to connect with the issue tracker. If this property is not provided current password would not be modified.
@@ -3988,14 +4268,18 @@ type UpdateServiceNowIssueTrackerProfileRequest struct {
 	// ProxyUsername Username for the used proxy server.
 	//
 	// Example: myProxyUser
-	ProxyUsername       string    `json:"proxyUsername"`
+	ProxyUsername string `json:"proxyUsername"`
+
+	// RejectedIssueStates States configured in the issue tracker that represent a rejected issue.
 	RejectedIssueStates *[]string `json:"rejectedIssueStates,omitempty"`
 
 	// StandardColumn Name for the column where the standards are stored.
 	//
 	// Example: column-1
-	StandardColumn *string   `json:"standardColumn,omitempty"`
-	Standards      *[]string `json:"standards,omitempty"`
+	StandardColumn *string `json:"standardColumn,omitempty"`
+
+	// Standards List of standards to be included in the issue.
+	Standards *[]string `json:"standards,omitempty"`
 
 	// StateColumn Name for the column where the state value is stored.
 	//
@@ -4069,6 +4353,11 @@ type UpdateUserRequest struct {
 	ShowOnboarding *bool `json:"showOnboarding,omitempty"`
 }
 
+// Users defines model for Users.
+type Users struct {
+	UnderscoreLinks *Links `json:"_links,omitempty"`
+}
+
 // VersionResponse The project versions associated to id
 type VersionResponse struct {
 	UnderscoreLinks *Links `json:"_links,omitempty"`
@@ -4114,7 +4403,7 @@ type VersionResponse struct {
 // Example: creating
 type VersionResponseOperation string
 
-// WorkflowState Project's workflow state.
+// WorkflowState defines model for WorkflowState.
 type WorkflowState struct {
 	UnderscoreLinks *Links `json:"_links,omitempty"`
 
@@ -4139,32 +4428,23 @@ type WorkflowState struct {
 	Uuid *string `json:"uuid,omitempty"`
 }
 
-// CustomFieldPermissions List of custom field permissions granted to the role.
-type CustomFieldPermissions struct {
-	UnderscoreLinks *Links `json:"_links,omitempty"`
-}
+// Filter defines model for filter.
+type Filter = string
 
-// CustomFields The custom field values for the entity
-//
-// Example: {"e5f6a1b2-c3d4-e5f6-a1b2-c3d4e5f6a1b2":"S||M||L||XL","f47ac10b-58cc-4372-a567-0e02b2c3d479":"Red"}
-type CustomFields struct {
-	CustomFieldValues *map[string]any `json:"customFieldValues,omitempty"`
-}
+// BadRequestErrorResponse Error response caused by a bad request
+type BadRequestErrorResponse = BadRequestError
 
-// GlobalPermissions List of global permissions granted to the role.
-type GlobalPermissions struct {
-	UnderscoreLinks *Links `json:"_links,omitempty"`
-}
+// ForbiddenErrorResponse Error response caused by a not authorized request
+type ForbiddenErrorResponse = ForbiddenError
 
-// Permissions List of permissions granted to the project role.
-type Permissions struct {
-	UnderscoreLinks *Links `json:"_links,omitempty"`
-}
+// InternalServerErrorResponse Error response caused by a problem processing the request
+type InternalServerErrorResponse = InternalServerError
 
-// Users List of users that have this role.
-type Users struct {
-	UnderscoreLinks *Links `json:"_links,omitempty"`
-}
+// NotFoundErrorResponse Error response caused because the requested content is not found.
+type NotFoundErrorResponse = NotFoundError
+
+// UnauthorizedErrorResponse Error response caused because you are not authorized to make this request.
+type UnauthorizedErrorResponse = UnauthorizedError
 
 // GetFilteredBusinessUnitsParams defines parameters for GetFilteredBusinessUnits.
 type GetFilteredBusinessUnitsParams struct {
@@ -4202,7 +4482,7 @@ type GetFilteredBusinessUnitsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4250,7 +4530,7 @@ type GetFilteredCustomFieldsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4298,7 +4578,7 @@ type GetFilteredCustomFieldTypesParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4346,7 +4626,7 @@ type GetAllGlobalRolesParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4394,7 +4674,7 @@ type GetGlobalPermissionsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4442,7 +4722,7 @@ type GetGlobalPermissionsByGlobalRoleIdParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4505,7 +4785,7 @@ type GetAllIssueTrackerProfileParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4563,7 +4843,7 @@ type GetAllProjectRolesParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4611,7 +4891,7 @@ type GetProjectPermissionsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4659,7 +4939,7 @@ type GetPermissionsByProjectRoleIdParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4725,7 +5005,7 @@ type GetProjectsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// CustomFieldFilter Custom field filter to apply to the returned items. This is a specific filter only apply over the resource custom fields.
 	//
@@ -4803,7 +5083,7 @@ type GetAllSecurityClassificationsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4851,7 +5131,7 @@ type GetAllTrustZonesParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4899,7 +5179,7 @@ type GetUsersParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4947,7 +5227,7 @@ type GetUserBusinessUnitsParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -4995,7 +5275,7 @@ type GetUserGlobalRolesParams struct {
 	// ```
 	// /resources?filter=('field1'='value1':OR:'field2'='value2'):AND:('field3'<>'value3':OR:'field4'='value4')
 	// ```
-	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+	Filter *Filter `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Page The page number to return. The indexing starts from 0, so the first page will correspond to the number 0.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -13510,13 +13790,13 @@ type GetApiSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ApiSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13525,22 +13805,22 @@ func (r GetApiSettingsResponse) GetHALJSON200() *ApiSettingsResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetApiSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r GetApiSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetApiSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetApiSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetApiSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetApiSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetApiSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r GetApiSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13579,13 +13859,13 @@ type PutApiSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ApiSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13594,22 +13874,22 @@ func (r PutApiSettingsResponse) GetHALJSON200() *ApiSettingsResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r PutApiSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r PutApiSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r PutApiSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r PutApiSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r PutApiSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r PutApiSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r PutApiSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r PutApiSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13648,13 +13928,13 @@ type GetAuthStrategiesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *AuthStrategiesResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13663,22 +13943,22 @@ func (r GetAuthStrategiesResponse) GetHALJSON200() *AuthStrategiesResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAuthStrategiesResponse) GetHALJSON400() *BadRequestError {
+func (r GetAuthStrategiesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAuthStrategiesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAuthStrategiesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAuthStrategiesResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAuthStrategiesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAuthStrategiesResponse) GetHALJSON500() *InternalServerError {
+func (r GetAuthStrategiesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13717,13 +13997,13 @@ type UpdateAuthStrategiesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *AuthStrategiesResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13732,22 +14012,22 @@ func (r UpdateAuthStrategiesResponse) GetHALJSON200() *AuthStrategiesResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateAuthStrategiesResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateAuthStrategiesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateAuthStrategiesResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateAuthStrategiesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateAuthStrategiesResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateAuthStrategiesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateAuthStrategiesResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateAuthStrategiesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13786,13 +14066,13 @@ type GetFilteredBusinessUnitsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelGetBusinessUnitResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13801,22 +14081,22 @@ func (r GetFilteredBusinessUnitsResponse) GetHALJSON200() *PagedModelGetBusiness
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetFilteredBusinessUnitsResponse) GetHALJSON400() *BadRequestError {
+func (r GetFilteredBusinessUnitsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetFilteredBusinessUnitsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetFilteredBusinessUnitsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetFilteredBusinessUnitsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetFilteredBusinessUnitsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetFilteredBusinessUnitsResponse) GetHALJSON500() *InternalServerError {
+func (r GetFilteredBusinessUnitsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13855,13 +14135,13 @@ type CreateBusinessUnitResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetBusinessUnitResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -13870,22 +14150,22 @@ func (r CreateBusinessUnitResponse) GetHALJSON200() *GetBusinessUnitResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateBusinessUnitResponse) GetHALJSON400() *BadRequestError {
+func (r CreateBusinessUnitResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateBusinessUnitResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateBusinessUnitResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateBusinessUnitResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateBusinessUnitResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateBusinessUnitResponse) GetHALJSON500() *InternalServerError {
+func (r CreateBusinessUnitResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13922,39 +14202,39 @@ type DeleteBusinessUnitResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteBusinessUnitResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteBusinessUnitResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteBusinessUnitResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteBusinessUnitResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteBusinessUnitResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteBusinessUnitResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteBusinessUnitResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteBusinessUnitResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteBusinessUnitResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteBusinessUnitResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -13993,15 +14273,15 @@ type GetBusinessUnitResponse2 struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetBusinessUnitResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14010,27 +14290,27 @@ func (r GetBusinessUnitResponse2) GetHALJSON200() *GetBusinessUnitResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetBusinessUnitResponse2) GetHALJSON400() *BadRequestError {
+func (r GetBusinessUnitResponse2) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetBusinessUnitResponse2) GetHALJSON401() *UnauthorizedError {
+func (r GetBusinessUnitResponse2) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetBusinessUnitResponse2) GetHALJSON403() *ForbiddenError {
+func (r GetBusinessUnitResponse2) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetBusinessUnitResponse2) GetHALJSON404() *NotFoundError {
+func (r GetBusinessUnitResponse2) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetBusinessUnitResponse2) GetHALJSON500() *InternalServerError {
+func (r GetBusinessUnitResponse2) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14069,15 +14349,15 @@ type UpdateBusinessUnitResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetBusinessUnitResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14086,27 +14366,27 @@ func (r UpdateBusinessUnitResponse) GetHALJSON200() *GetBusinessUnitResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateBusinessUnitResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateBusinessUnitResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateBusinessUnitResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateBusinessUnitResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateBusinessUnitResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateBusinessUnitResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateBusinessUnitResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateBusinessUnitResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateBusinessUnitResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateBusinessUnitResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14145,11 +14425,11 @@ type GetFilteredCustomFieldsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelCustomFieldResponseItem
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14158,17 +14438,17 @@ func (r GetFilteredCustomFieldsResponse) GetHALJSON200() *PagedModelCustomFieldR
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetFilteredCustomFieldsResponse) GetHALJSON400() *BadRequestError {
+func (r GetFilteredCustomFieldsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetFilteredCustomFieldsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetFilteredCustomFieldsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetFilteredCustomFieldsResponse) GetHALJSON500() *InternalServerError {
+func (r GetFilteredCustomFieldsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14207,13 +14487,13 @@ type CreateCustomFieldResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *CustomFieldResponseItem
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14222,22 +14502,22 @@ func (r CreateCustomFieldResponse) GetHALJSON200() *CustomFieldResponseItem {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateCustomFieldResponse) GetHALJSON400() *BadRequestError {
+func (r CreateCustomFieldResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateCustomFieldResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateCustomFieldResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateCustomFieldResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateCustomFieldResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateCustomFieldResponse) GetHALJSON500() *InternalServerError {
+func (r CreateCustomFieldResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14276,11 +14556,11 @@ type GetFilteredCustomFieldTypesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelCustomFieldTypeResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14289,17 +14569,17 @@ func (r GetFilteredCustomFieldTypesResponse) GetHALJSON200() *PagedModelCustomFi
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetFilteredCustomFieldTypesResponse) GetHALJSON400() *BadRequestError {
+func (r GetFilteredCustomFieldTypesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetFilteredCustomFieldTypesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetFilteredCustomFieldTypesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetFilteredCustomFieldTypesResponse) GetHALJSON500() *InternalServerError {
+func (r GetFilteredCustomFieldTypesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14336,39 +14616,39 @@ type DeleteCustomFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteCustomFieldResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteCustomFieldResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteCustomFieldResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteCustomFieldResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteCustomFieldResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteCustomFieldResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteCustomFieldResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteCustomFieldResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteCustomFieldResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteCustomFieldResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14407,13 +14687,13 @@ type GetCustomFieldResponse2 struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetCustomFieldResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14422,22 +14702,22 @@ func (r GetCustomFieldResponse2) GetHALJSON200() *GetCustomFieldResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetCustomFieldResponse2) GetHALJSON400() *BadRequestError {
+func (r GetCustomFieldResponse2) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetCustomFieldResponse2) GetHALJSON401() *UnauthorizedError {
+func (r GetCustomFieldResponse2) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetCustomFieldResponse2) GetHALJSON404() *NotFoundError {
+func (r GetCustomFieldResponse2) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetCustomFieldResponse2) GetHALJSON500() *InternalServerError {
+func (r GetCustomFieldResponse2) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14476,15 +14756,15 @@ type UpdateCustomFieldResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *CustomFieldResponseItem
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14493,27 +14773,27 @@ func (r UpdateCustomFieldResponse) GetHALJSON200() *CustomFieldResponseItem {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateCustomFieldResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateCustomFieldResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateCustomFieldResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateCustomFieldResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateCustomFieldResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateCustomFieldResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateCustomFieldResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateCustomFieldResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateCustomFieldResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateCustomFieldResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14552,13 +14832,13 @@ type GetAllEmailSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *MailSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14567,22 +14847,22 @@ func (r GetAllEmailSettingsResponse) GetHALJSON200() *MailSettingsResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllEmailSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllEmailSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllEmailSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllEmailSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllEmailSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllEmailSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllEmailSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllEmailSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14621,13 +14901,13 @@ type UpdateEmailSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *MailSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14636,22 +14916,22 @@ func (r UpdateEmailSettingsResponse) GetHALJSON200() *MailSettingsResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateEmailSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateEmailSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateEmailSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateEmailSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateEmailSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateEmailSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateEmailSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateEmailSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14690,13 +14970,13 @@ type GetAllFeatureSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *FeatureSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14705,22 +14985,22 @@ func (r GetAllFeatureSettingsResponse) GetHALJSON200() *FeatureSettingsResponse 
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllFeatureSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllFeatureSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllFeatureSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllFeatureSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllFeatureSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllFeatureSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllFeatureSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllFeatureSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14759,13 +15039,13 @@ type UpdateFeatureSettingsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *FeatureSettingsResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14774,22 +15054,22 @@ func (r UpdateFeatureSettingsResponse) GetHALJSON200() *FeatureSettingsResponse 
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateFeatureSettingsResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateFeatureSettingsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateFeatureSettingsResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateFeatureSettingsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateFeatureSettingsResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateFeatureSettingsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateFeatureSettingsResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateFeatureSettingsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14828,13 +15108,13 @@ type GetAllGlobalRolesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelGlobalRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14843,22 +15123,22 @@ func (r GetAllGlobalRolesResponse) GetHALJSON200() *PagedModelGlobalRoleResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllGlobalRolesResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllGlobalRolesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllGlobalRolesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllGlobalRolesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllGlobalRolesResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllGlobalRolesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllGlobalRolesResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllGlobalRolesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14897,13 +15177,13 @@ type CreateGlobalRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GlobalRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14912,22 +15192,22 @@ func (r CreateGlobalRoleResponse) GetHALJSON200() *GlobalRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r CreateGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r CreateGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -14966,13 +15246,13 @@ type GetGlobalPermissionsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelPermissionResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -14981,22 +15261,22 @@ func (r GetGlobalPermissionsResponse) GetHALJSON200() *PagedModelPermissionRespo
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetGlobalPermissionsResponse) GetHALJSON400() *BadRequestError {
+func (r GetGlobalPermissionsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetGlobalPermissionsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetGlobalPermissionsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetGlobalPermissionsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetGlobalPermissionsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetGlobalPermissionsResponse) GetHALJSON500() *InternalServerError {
+func (r GetGlobalPermissionsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15033,39 +15313,39 @@ type DeleteGlobalRoleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15104,15 +15384,15 @@ type GetGlobalRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GlobalRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15121,27 +15401,27 @@ func (r GetGlobalRoleResponse) GetHALJSON200() *GlobalRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r GetGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r GetGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r GetGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r GetGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15180,15 +15460,15 @@ type UpdateGlobalRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GlobalRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15197,27 +15477,27 @@ func (r UpdateGlobalRoleResponse) GetHALJSON200() *GlobalRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15256,15 +15536,15 @@ type GetGlobalPermissionsByGlobalRoleIdResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelPermissionResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15273,27 +15553,27 @@ func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON200() *PagedModelP
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON400() *BadRequestError {
+func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON403() *ForbiddenError {
+func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON404() *NotFoundError {
+func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON500() *InternalServerError {
+func (r GetGlobalPermissionsByGlobalRoleIdResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15338,15 +15618,15 @@ type UnassignGlobalPermissionsToGlobalRoleResponse struct {
 	// HALJSON202 the response for an HTTP 202 `application/hal+json` response
 	HALJSON202 *AsyncOperationIdResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 	// Headers202 the parsed response headers for an HTTP 202 response
 	Headers202 *UnassignGlobalPermissionsToGlobalRoleResponse202Headers
 }
@@ -15357,27 +15637,27 @@ func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON202() *AsyncOpe
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r UnassignGlobalPermissionsToGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15422,15 +15702,15 @@ type AssignGlobalPermissionsToGlobalRoleResponse struct {
 	// HALJSON202 the response for an HTTP 202 `application/hal+json` response
 	HALJSON202 *AsyncOperationIdResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 	// Headers202 the parsed response headers for an HTTP 202 response
 	Headers202 *AssignGlobalPermissionsToGlobalRoleResponse202Headers
 }
@@ -15441,27 +15721,27 @@ func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON202() *AsyncOpera
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r AssignGlobalPermissionsToGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15500,13 +15780,13 @@ type GetAllIssueTrackerProfileResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelListIssueTrackerProfileResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15515,22 +15795,22 @@ func (r GetAllIssueTrackerProfileResponse) GetHALJSON200() *PagedModelListIssueT
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllIssueTrackerProfileResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllIssueTrackerProfileResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllIssueTrackerProfileResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllIssueTrackerProfileResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15569,13 +15849,13 @@ type CreateIssueTrackerProfileResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetIssueTrackerProfileResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15584,22 +15864,22 @@ func (r CreateIssueTrackerProfileResponse) GetHALJSON200() *GetIssueTrackerProfi
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateIssueTrackerProfileResponse) GetHALJSON400() *BadRequestError {
+func (r CreateIssueTrackerProfileResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateIssueTrackerProfileResponse) GetHALJSON500() *InternalServerError {
+func (r CreateIssueTrackerProfileResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15636,39 +15916,39 @@ type DeleteIssueTrackerProfileResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteIssueTrackerProfileResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteIssueTrackerProfileResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteIssueTrackerProfileResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteIssueTrackerProfileResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteIssueTrackerProfileResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteIssueTrackerProfileResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15707,15 +15987,15 @@ type GetIssueTrackerProfileResponse2 struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetIssueTrackerProfileResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15724,27 +16004,27 @@ func (r GetIssueTrackerProfileResponse2) GetHALJSON200() *GetIssueTrackerProfile
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetIssueTrackerProfileResponse2) GetHALJSON400() *BadRequestError {
+func (r GetIssueTrackerProfileResponse2) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetIssueTrackerProfileResponse2) GetHALJSON401() *UnauthorizedError {
+func (r GetIssueTrackerProfileResponse2) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetIssueTrackerProfileResponse2) GetHALJSON403() *ForbiddenError {
+func (r GetIssueTrackerProfileResponse2) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetIssueTrackerProfileResponse2) GetHALJSON404() *NotFoundError {
+func (r GetIssueTrackerProfileResponse2) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetIssueTrackerProfileResponse2) GetHALJSON500() *InternalServerError {
+func (r GetIssueTrackerProfileResponse2) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15783,15 +16063,15 @@ type UpdateIssueTrackerProfileResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetIssueTrackerProfileResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15800,27 +16080,27 @@ func (r UpdateIssueTrackerProfileResponse) GetHALJSON200() *GetIssueTrackerProfi
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateIssueTrackerProfileResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateIssueTrackerProfileResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateIssueTrackerProfileResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateIssueTrackerProfileResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateIssueTrackerProfileResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateIssueTrackerProfileResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15859,15 +16139,15 @@ type PublishIssueTrackerProfileResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetIssueTrackerProfileResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15876,27 +16156,27 @@ func (r PublishIssueTrackerProfileResponse) GetHALJSON200() *GetIssueTrackerProf
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r PublishIssueTrackerProfileResponse) GetHALJSON400() *BadRequestError {
+func (r PublishIssueTrackerProfileResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r PublishIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedError {
+func (r PublishIssueTrackerProfileResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r PublishIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenError {
+func (r PublishIssueTrackerProfileResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r PublishIssueTrackerProfileResponse) GetHALJSON404() *NotFoundError {
+func (r PublishIssueTrackerProfileResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r PublishIssueTrackerProfileResponse) GetHALJSON500() *InternalServerError {
+func (r PublishIssueTrackerProfileResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -15935,13 +16215,13 @@ type GetAllProjectRolesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelProjectRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -15950,22 +16230,22 @@ func (r GetAllProjectRolesResponse) GetHALJSON200() *PagedModelProjectRoleRespon
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllProjectRolesResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllProjectRolesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllProjectRolesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllProjectRolesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllProjectRolesResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllProjectRolesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllProjectRolesResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllProjectRolesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16004,13 +16284,13 @@ type CreateProjectRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16019,22 +16299,22 @@ func (r CreateProjectRoleResponse) GetHALJSON200() *ProjectRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r CreateProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r CreateProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16073,13 +16353,13 @@ type GetProjectPermissionsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelPermissionResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16088,22 +16368,22 @@ func (r GetProjectPermissionsResponse) GetHALJSON200() *PagedModelPermissionResp
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetProjectPermissionsResponse) GetHALJSON400() *BadRequestError {
+func (r GetProjectPermissionsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetProjectPermissionsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetProjectPermissionsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetProjectPermissionsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetProjectPermissionsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetProjectPermissionsResponse) GetHALJSON500() *InternalServerError {
+func (r GetProjectPermissionsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16140,39 +16420,39 @@ type DeleteProjectRoleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteProjectRoleResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteProjectRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16211,15 +16491,15 @@ type GetProjectRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16228,27 +16508,27 @@ func (r GetProjectRoleResponse) GetHALJSON200() *ProjectRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r GetProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r GetProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetProjectRoleResponse) GetHALJSON404() *NotFoundError {
+func (r GetProjectRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r GetProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16287,15 +16567,15 @@ type UpdateProjectRoleResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16304,27 +16584,27 @@ func (r UpdateProjectRoleResponse) GetHALJSON200() *ProjectRoleResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateProjectRoleResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateProjectRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16363,15 +16643,15 @@ type GetPermissionsByProjectRoleIdResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelPermissionResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16380,27 +16660,27 @@ func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON200() *PagedModelPermis
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON400() *BadRequestError {
+func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON403() *ForbiddenError {
+func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON404() *NotFoundError {
+func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON500() *InternalServerError {
+func (r GetPermissionsByProjectRoleIdResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16445,15 +16725,15 @@ type UnassignPermissionsToProjectRoleResponse struct {
 	// HALJSON202 the response for an HTTP 202 `application/hal+json` response
 	HALJSON202 *AsyncOperationIdResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 	// Headers202 the parsed response headers for an HTTP 202 response
 	Headers202 *UnassignPermissionsToProjectRoleResponse202Headers
 }
@@ -16464,27 +16744,27 @@ func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON202() *AsyncOperatio
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON404() *NotFoundError {
+func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r UnassignPermissionsToProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16529,15 +16809,15 @@ type AssignPermissionsToProjectRoleResponse struct {
 	// HALJSON202 the response for an HTTP 202 `application/hal+json` response
 	HALJSON202 *AsyncOperationIdResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 	// Headers202 the parsed response headers for an HTTP 202 response
 	Headers202 *AssignPermissionsToProjectRoleResponse202Headers
 }
@@ -16548,27 +16828,27 @@ func (r AssignPermissionsToProjectRoleResponse) GetHALJSON202() *AsyncOperationI
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r AssignPermissionsToProjectRoleResponse) GetHALJSON400() *BadRequestError {
+func (r AssignPermissionsToProjectRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r AssignPermissionsToProjectRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r AssignPermissionsToProjectRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r AssignPermissionsToProjectRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r AssignPermissionsToProjectRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r AssignPermissionsToProjectRoleResponse) GetHALJSON404() *NotFoundError {
+func (r AssignPermissionsToProjectRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r AssignPermissionsToProjectRoleResponse) GetHALJSON500() *InternalServerError {
+func (r AssignPermissionsToProjectRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16607,13 +16887,13 @@ type GetProjectsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelProjectResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16622,22 +16902,22 @@ func (r GetProjectsResponse) GetHALJSON200() *PagedModelProjectResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetProjectsResponse) GetHALJSON400() *BadRequestError {
+func (r GetProjectsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetProjectsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetProjectsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetProjectsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetProjectsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetProjectsResponse) GetHALJSON500() *InternalServerError {
+func (r GetProjectsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16676,13 +16956,13 @@ type CreateProjectResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16691,22 +16971,22 @@ func (r CreateProjectResponse) GetHALJSON200() *ProjectResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateProjectResponse) GetHALJSON400() *BadRequestError {
+func (r CreateProjectResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateProjectResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateProjectResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateProjectResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateProjectResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateProjectResponse) GetHALJSON500() *InternalServerError {
+func (r CreateProjectResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16743,39 +17023,39 @@ type DeleteProjectByIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteProjectByIdResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteProjectByIdResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteProjectByIdResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteProjectByIdResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteProjectByIdResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteProjectByIdResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteProjectByIdResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteProjectByIdResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteProjectByIdResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteProjectByIdResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16814,15 +17094,15 @@ type GetProjectByIdResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16831,27 +17111,27 @@ func (r GetProjectByIdResponse) GetHALJSON200() *ProjectResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetProjectByIdResponse) GetHALJSON400() *BadRequestError {
+func (r GetProjectByIdResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetProjectByIdResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetProjectByIdResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetProjectByIdResponse) GetHALJSON403() *ForbiddenError {
+func (r GetProjectByIdResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetProjectByIdResponse) GetHALJSON404() *NotFoundError {
+func (r GetProjectByIdResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetProjectByIdResponse) GetHALJSON500() *InternalServerError {
+func (r GetProjectByIdResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16890,15 +17170,15 @@ type UpdatedProjectResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *ProjectResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16907,27 +17187,27 @@ func (r UpdatedProjectResponse) GetHALJSON200() *ProjectResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdatedProjectResponse) GetHALJSON400() *BadRequestError {
+func (r UpdatedProjectResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdatedProjectResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdatedProjectResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdatedProjectResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdatedProjectResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdatedProjectResponse) GetHALJSON404() *NotFoundError {
+func (r UpdatedProjectResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdatedProjectResponse) GetHALJSON500() *InternalServerError {
+func (r UpdatedProjectResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -16966,13 +17246,13 @@ type GetAllSecurityClassificationsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelSecurityClassificationResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -16981,22 +17261,22 @@ func (r GetAllSecurityClassificationsResponse) GetHALJSON200() *PagedModelSecuri
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllSecurityClassificationsResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllSecurityClassificationsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllSecurityClassificationsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllSecurityClassificationsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllSecurityClassificationsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllSecurityClassificationsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllSecurityClassificationsResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllSecurityClassificationsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17035,13 +17315,13 @@ type CreateSecurityClassificationResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *SecurityClassificationResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17050,22 +17330,22 @@ func (r CreateSecurityClassificationResponse) GetHALJSON200() *SecurityClassific
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateSecurityClassificationResponse) GetHALJSON400() *BadRequestError {
+func (r CreateSecurityClassificationResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateSecurityClassificationResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateSecurityClassificationResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateSecurityClassificationResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateSecurityClassificationResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateSecurityClassificationResponse) GetHALJSON500() *InternalServerError {
+func (r CreateSecurityClassificationResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17102,39 +17382,39 @@ type DeleteSecurityClassificationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteSecurityClassificationResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteSecurityClassificationResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteSecurityClassificationResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteSecurityClassificationResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteSecurityClassificationResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteSecurityClassificationResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteSecurityClassificationResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteSecurityClassificationResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteSecurityClassificationResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteSecurityClassificationResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17173,15 +17453,15 @@ type GetSecurityClassificationByIdResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *SecurityClassificationResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17190,27 +17470,27 @@ func (r GetSecurityClassificationByIdResponse) GetHALJSON200() *SecurityClassifi
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetSecurityClassificationByIdResponse) GetHALJSON400() *BadRequestError {
+func (r GetSecurityClassificationByIdResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetSecurityClassificationByIdResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetSecurityClassificationByIdResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetSecurityClassificationByIdResponse) GetHALJSON403() *ForbiddenError {
+func (r GetSecurityClassificationByIdResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetSecurityClassificationByIdResponse) GetHALJSON404() *NotFoundError {
+func (r GetSecurityClassificationByIdResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetSecurityClassificationByIdResponse) GetHALJSON500() *InternalServerError {
+func (r GetSecurityClassificationByIdResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17249,15 +17529,15 @@ type UpdateSecurityClassificationResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *SecurityClassificationResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17266,27 +17546,27 @@ func (r UpdateSecurityClassificationResponse) GetHALJSON200() *SecurityClassific
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateSecurityClassificationResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateSecurityClassificationResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateSecurityClassificationResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateSecurityClassificationResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateSecurityClassificationResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateSecurityClassificationResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateSecurityClassificationResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateSecurityClassificationResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateSecurityClassificationResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateSecurityClassificationResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17325,13 +17605,13 @@ type GetAllTrustZonesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelTrustZoneCommonResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17340,22 +17620,22 @@ func (r GetAllTrustZonesResponse) GetHALJSON200() *PagedModelTrustZoneCommonResp
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetAllTrustZonesResponse) GetHALJSON400() *BadRequestError {
+func (r GetAllTrustZonesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetAllTrustZonesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetAllTrustZonesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetAllTrustZonesResponse) GetHALJSON403() *ForbiddenError {
+func (r GetAllTrustZonesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetAllTrustZonesResponse) GetHALJSON500() *InternalServerError {
+func (r GetAllTrustZonesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17394,13 +17674,13 @@ type CreateTrustZoneResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *TrustZoneResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17409,22 +17689,22 @@ func (r CreateTrustZoneResponse) GetHALJSON200() *TrustZoneResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateTrustZoneResponse) GetHALJSON400() *BadRequestError {
+func (r CreateTrustZoneResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateTrustZoneResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateTrustZoneResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateTrustZoneResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateTrustZoneResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateTrustZoneResponse) GetHALJSON500() *InternalServerError {
+func (r CreateTrustZoneResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17461,39 +17741,39 @@ type DeleteByUuidResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteByUuidResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteByUuidResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteByUuidResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteByUuidResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteByUuidResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteByUuidResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteByUuidResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteByUuidResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteByUuidResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteByUuidResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17532,15 +17812,15 @@ type GetTrustZoneResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *TrustZoneResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17549,27 +17829,27 @@ func (r GetTrustZoneResponse) GetHALJSON200() *TrustZoneResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetTrustZoneResponse) GetHALJSON400() *BadRequestError {
+func (r GetTrustZoneResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetTrustZoneResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetTrustZoneResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetTrustZoneResponse) GetHALJSON403() *ForbiddenError {
+func (r GetTrustZoneResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetTrustZoneResponse) GetHALJSON404() *NotFoundError {
+func (r GetTrustZoneResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetTrustZoneResponse) GetHALJSON500() *InternalServerError {
+func (r GetTrustZoneResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17608,15 +17888,15 @@ type UpdateTrustZoneResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *TrustZoneResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17625,27 +17905,27 @@ func (r UpdateTrustZoneResponse) GetHALJSON200() *TrustZoneResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateTrustZoneResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateTrustZoneResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateTrustZoneResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateTrustZoneResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateTrustZoneResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateTrustZoneResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateTrustZoneResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateTrustZoneResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateTrustZoneResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateTrustZoneResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17684,13 +17964,13 @@ type GetUsersResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelGetUserResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17699,22 +17979,22 @@ func (r GetUsersResponse) GetHALJSON200() *PagedModelGetUserResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetUsersResponse) GetHALJSON400() *BadRequestError {
+func (r GetUsersResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetUsersResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetUsersResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetUsersResponse) GetHALJSON403() *ForbiddenError {
+func (r GetUsersResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetUsersResponse) GetHALJSON500() *InternalServerError {
+func (r GetUsersResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17753,13 +18033,13 @@ type CreateUserResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetUserResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17768,22 +18048,22 @@ func (r CreateUserResponse) GetHALJSON200() *GetUserResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r CreateUserResponse) GetHALJSON400() *BadRequestError {
+func (r CreateUserResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r CreateUserResponse) GetHALJSON401() *UnauthorizedError {
+func (r CreateUserResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r CreateUserResponse) GetHALJSON403() *ForbiddenError {
+func (r CreateUserResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r CreateUserResponse) GetHALJSON500() *InternalServerError {
+func (r CreateUserResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17820,32 +18100,32 @@ type DeleteUserResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteUserResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteUserResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteUserResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteUserResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteUserResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteUserResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteUserResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteUserResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17884,15 +18164,15 @@ type GetUserResponse2 struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetUserResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17901,27 +18181,27 @@ func (r GetUserResponse2) GetHALJSON200() *GetUserResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetUserResponse2) GetHALJSON400() *BadRequestError {
+func (r GetUserResponse2) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetUserResponse2) GetHALJSON401() *UnauthorizedError {
+func (r GetUserResponse2) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetUserResponse2) GetHALJSON403() *ForbiddenError {
+func (r GetUserResponse2) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetUserResponse2) GetHALJSON404() *NotFoundError {
+func (r GetUserResponse2) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetUserResponse2) GetHALJSON500() *InternalServerError {
+func (r GetUserResponse2) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -17960,15 +18240,15 @@ type UpdateUserResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *GetUserResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -17977,27 +18257,27 @@ func (r UpdateUserResponse) GetHALJSON200() *GetUserResponse {
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r UpdateUserResponse) GetHALJSON400() *BadRequestError {
+func (r UpdateUserResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r UpdateUserResponse) GetHALJSON401() *UnauthorizedError {
+func (r UpdateUserResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r UpdateUserResponse) GetHALJSON403() *ForbiddenError {
+func (r UpdateUserResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r UpdateUserResponse) GetHALJSON404() *NotFoundError {
+func (r UpdateUserResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r UpdateUserResponse) GetHALJSON500() *InternalServerError {
+func (r UpdateUserResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18036,15 +18316,15 @@ type GetUserBusinessUnitsResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelGetUserBusinessUnitResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -18053,27 +18333,27 @@ func (r GetUserBusinessUnitsResponse) GetHALJSON200() *PagedModelGetUserBusiness
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetUserBusinessUnitsResponse) GetHALJSON400() *BadRequestError {
+func (r GetUserBusinessUnitsResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetUserBusinessUnitsResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetUserBusinessUnitsResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetUserBusinessUnitsResponse) GetHALJSON403() *ForbiddenError {
+func (r GetUserBusinessUnitsResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetUserBusinessUnitsResponse) GetHALJSON404() *NotFoundError {
+func (r GetUserBusinessUnitsResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetUserBusinessUnitsResponse) GetHALJSON500() *InternalServerError {
+func (r GetUserBusinessUnitsResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18110,39 +18390,39 @@ type DeleteBusinessUnitsUsersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteBusinessUnitsUsersResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteBusinessUnitsUsersResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteBusinessUnitsUsersResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteBusinessUnitsUsersResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteBusinessUnitsUsersResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteBusinessUnitsUsersResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteBusinessUnitsUsersResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteBusinessUnitsUsersResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteBusinessUnitsUsersResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteBusinessUnitsUsersResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18179,39 +18459,39 @@ type AddUserBusinessUnitResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r AddUserBusinessUnitResponse) GetHALJSON400() *BadRequestError {
+func (r AddUserBusinessUnitResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r AddUserBusinessUnitResponse) GetHALJSON401() *UnauthorizedError {
+func (r AddUserBusinessUnitResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r AddUserBusinessUnitResponse) GetHALJSON403() *ForbiddenError {
+func (r AddUserBusinessUnitResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r AddUserBusinessUnitResponse) GetHALJSON404() *NotFoundError {
+func (r AddUserBusinessUnitResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r AddUserBusinessUnitResponse) GetHALJSON500() *InternalServerError {
+func (r AddUserBusinessUnitResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18248,39 +18528,39 @@ type DisableUserResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DisableUserResponse) GetHALJSON400() *BadRequestError {
+func (r DisableUserResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DisableUserResponse) GetHALJSON401() *UnauthorizedError {
+func (r DisableUserResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DisableUserResponse) GetHALJSON403() *ForbiddenError {
+func (r DisableUserResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DisableUserResponse) GetHALJSON404() *NotFoundError {
+func (r DisableUserResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DisableUserResponse) GetHALJSON500() *InternalServerError {
+func (r DisableUserResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18317,39 +18597,39 @@ type EnableUserResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r EnableUserResponse) GetHALJSON400() *BadRequestError {
+func (r EnableUserResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r EnableUserResponse) GetHALJSON401() *UnauthorizedError {
+func (r EnableUserResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r EnableUserResponse) GetHALJSON403() *ForbiddenError {
+func (r EnableUserResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r EnableUserResponse) GetHALJSON404() *NotFoundError {
+func (r EnableUserResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r EnableUserResponse) GetHALJSON500() *InternalServerError {
+func (r EnableUserResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18388,15 +18668,15 @@ type GetUserGlobalRolesResponse struct {
 	// HALJSON200 the response for an HTTP 200 `application/hal+json` response
 	HALJSON200 *PagedModelGlobalRoleResponse
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON200 returns the response for an HTTP 200 `application/hal+json` response
@@ -18405,27 +18685,27 @@ func (r GetUserGlobalRolesResponse) GetHALJSON200() *PagedModelGlobalRoleRespons
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r GetUserGlobalRolesResponse) GetHALJSON400() *BadRequestError {
+func (r GetUserGlobalRolesResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r GetUserGlobalRolesResponse) GetHALJSON401() *UnauthorizedError {
+func (r GetUserGlobalRolesResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r GetUserGlobalRolesResponse) GetHALJSON403() *ForbiddenError {
+func (r GetUserGlobalRolesResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r GetUserGlobalRolesResponse) GetHALJSON404() *NotFoundError {
+func (r GetUserGlobalRolesResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r GetUserGlobalRolesResponse) GetHALJSON500() *InternalServerError {
+func (r GetUserGlobalRolesResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18462,39 +18742,39 @@ type DeleteUserGlobalRoleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r DeleteUserGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r DeleteUserGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r DeleteUserGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r DeleteUserGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r DeleteUserGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r DeleteUserGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r DeleteUserGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r DeleteUserGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r DeleteUserGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r DeleteUserGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -18531,39 +18811,39 @@ type AddUserToGlobalRoleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// HALJSON400 the response for an HTTP 400 `application/hal+json` response
-	HALJSON400 *BadRequestError
+	HALJSON400 *BadRequestErrorResponse
 	// HALJSON401 the response for an HTTP 401 `application/hal+json` response
-	HALJSON401 *UnauthorizedError
+	HALJSON401 *UnauthorizedErrorResponse
 	// HALJSON403 the response for an HTTP 403 `application/hal+json` response
-	HALJSON403 *ForbiddenError
+	HALJSON403 *ForbiddenErrorResponse
 	// HALJSON404 the response for an HTTP 404 `application/hal+json` response
-	HALJSON404 *NotFoundError
+	HALJSON404 *NotFoundErrorResponse
 	// HALJSON500 the response for an HTTP 500 `application/hal+json` response
-	HALJSON500 *InternalServerError
+	HALJSON500 *InternalServerErrorResponse
 }
 
 // GetHALJSON400 returns the response for an HTTP 400 `application/hal+json` response
-func (r AddUserToGlobalRoleResponse) GetHALJSON400() *BadRequestError {
+func (r AddUserToGlobalRoleResponse) GetHALJSON400() *BadRequestErrorResponse {
 	return r.HALJSON400
 }
 
 // GetHALJSON401 returns the response for an HTTP 401 `application/hal+json` response
-func (r AddUserToGlobalRoleResponse) GetHALJSON401() *UnauthorizedError {
+func (r AddUserToGlobalRoleResponse) GetHALJSON401() *UnauthorizedErrorResponse {
 	return r.HALJSON401
 }
 
 // GetHALJSON403 returns the response for an HTTP 403 `application/hal+json` response
-func (r AddUserToGlobalRoleResponse) GetHALJSON403() *ForbiddenError {
+func (r AddUserToGlobalRoleResponse) GetHALJSON403() *ForbiddenErrorResponse {
 	return r.HALJSON403
 }
 
 // GetHALJSON404 returns the response for an HTTP 404 `application/hal+json` response
-func (r AddUserToGlobalRoleResponse) GetHALJSON404() *NotFoundError {
+func (r AddUserToGlobalRoleResponse) GetHALJSON404() *NotFoundErrorResponse {
 	return r.HALJSON404
 }
 
 // GetHALJSON500 returns the response for an HTTP 500 `application/hal+json` response
-func (r AddUserToGlobalRoleResponse) GetHALJSON500() *InternalServerError {
+func (r AddUserToGlobalRoleResponse) GetHALJSON500() *InternalServerErrorResponse {
 	return r.HALJSON500
 }
 
@@ -20233,28 +20513,28 @@ func ParseGetApiSettingsResponse(rsp *http.Response) (*GetApiSettingsResponse, e
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20287,28 +20567,28 @@ func ParsePutApiSettingsResponse(rsp *http.Response) (*PutApiSettingsResponse, e
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20341,28 +20621,28 @@ func ParseGetAuthStrategiesResponse(rsp *http.Response) (*GetAuthStrategiesRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20395,28 +20675,28 @@ func ParseUpdateAuthStrategiesResponse(rsp *http.Response) (*UpdateAuthStrategie
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20449,28 +20729,28 @@ func ParseGetFilteredBusinessUnitsResponse(rsp *http.Response) (*GetFilteredBusi
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20503,28 +20783,28 @@ func ParseCreateBusinessUnitResponse(rsp *http.Response) (*CreateBusinessUnitRes
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20553,35 +20833,35 @@ func ParseDeleteBusinessUnitResponse(rsp *http.Response) (*DeleteBusinessUnitRes
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20614,35 +20894,35 @@ func ParseGetBusinessUnitResponse2(rsp *http.Response) (*GetBusinessUnitResponse
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20675,35 +20955,35 @@ func ParseUpdateBusinessUnitResponse(rsp *http.Response) (*UpdateBusinessUnitRes
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20736,21 +21016,21 @@ func ParseGetFilteredCustomFieldsResponse(rsp *http.Response) (*GetFilteredCusto
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20783,28 +21063,28 @@ func ParseCreateCustomFieldResponse(rsp *http.Response) (*CreateCustomFieldRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20837,21 +21117,21 @@ func ParseGetFilteredCustomFieldTypesResponse(rsp *http.Response) (*GetFilteredC
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20880,35 +21160,35 @@ func ParseDeleteCustomFieldResponse(rsp *http.Response) (*DeleteCustomFieldRespo
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20941,28 +21221,28 @@ func ParseGetCustomFieldResponse2(rsp *http.Response) (*GetCustomFieldResponse2,
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -20995,35 +21275,35 @@ func ParseUpdateCustomFieldResponse(rsp *http.Response) (*UpdateCustomFieldRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21056,28 +21336,28 @@ func ParseGetAllEmailSettingsResponse(rsp *http.Response) (*GetAllEmailSettingsR
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21110,28 +21390,28 @@ func ParseUpdateEmailSettingsResponse(rsp *http.Response) (*UpdateEmailSettingsR
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21164,28 +21444,28 @@ func ParseGetAllFeatureSettingsResponse(rsp *http.Response) (*GetAllFeatureSetti
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21218,28 +21498,28 @@ func ParseUpdateFeatureSettingsResponse(rsp *http.Response) (*UpdateFeatureSetti
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21272,28 +21552,28 @@ func ParseGetAllGlobalRolesResponse(rsp *http.Response) (*GetAllGlobalRolesRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21326,28 +21606,28 @@ func ParseCreateGlobalRoleResponse(rsp *http.Response) (*CreateGlobalRoleRespons
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21380,28 +21660,28 @@ func ParseGetGlobalPermissionsResponse(rsp *http.Response) (*GetGlobalPermission
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21430,35 +21710,35 @@ func ParseDeleteGlobalRoleResponse(rsp *http.Response) (*DeleteGlobalRoleRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21491,35 +21771,35 @@ func ParseGetGlobalRoleResponse(rsp *http.Response) (*GetGlobalRoleResponse, err
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21552,35 +21832,35 @@ func ParseUpdateGlobalRoleResponse(rsp *http.Response) (*UpdateGlobalRoleRespons
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21613,35 +21893,35 @@ func ParseGetGlobalPermissionsByGlobalRoleIdResponse(rsp *http.Response) (*GetGl
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21674,35 +21954,35 @@ func ParseUnassignGlobalPermissionsToGlobalRoleResponse(rsp *http.Response) (*Un
 		response.HALJSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21755,35 +22035,35 @@ func ParseAssignGlobalPermissionsToGlobalRoleResponse(rsp *http.Response) (*Assi
 		response.HALJSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21836,28 +22116,28 @@ func ParseGetAllIssueTrackerProfileResponse(rsp *http.Response) (*GetAllIssueTra
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21890,28 +22170,28 @@ func ParseCreateIssueTrackerProfileResponse(rsp *http.Response) (*CreateIssueTra
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21940,35 +22220,35 @@ func ParseDeleteIssueTrackerProfileResponse(rsp *http.Response) (*DeleteIssueTra
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22001,35 +22281,35 @@ func ParseGetIssueTrackerProfileResponse2(rsp *http.Response) (*GetIssueTrackerP
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22062,35 +22342,35 @@ func ParseUpdateIssueTrackerProfileResponse(rsp *http.Response) (*UpdateIssueTra
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22123,35 +22403,35 @@ func ParsePublishIssueTrackerProfileResponse(rsp *http.Response) (*PublishIssueT
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22184,28 +22464,28 @@ func ParseGetAllProjectRolesResponse(rsp *http.Response) (*GetAllProjectRolesRes
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22238,28 +22518,28 @@ func ParseCreateProjectRoleResponse(rsp *http.Response) (*CreateProjectRoleRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22292,28 +22572,28 @@ func ParseGetProjectPermissionsResponse(rsp *http.Response) (*GetProjectPermissi
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22342,35 +22622,35 @@ func ParseDeleteProjectRoleResponse(rsp *http.Response) (*DeleteProjectRoleRespo
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22403,35 +22683,35 @@ func ParseGetProjectRoleResponse(rsp *http.Response) (*GetProjectRoleResponse, e
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22464,35 +22744,35 @@ func ParseUpdateProjectRoleResponse(rsp *http.Response) (*UpdateProjectRoleRespo
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22525,35 +22805,35 @@ func ParseGetPermissionsByProjectRoleIdResponse(rsp *http.Response) (*GetPermiss
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22586,35 +22866,35 @@ func ParseUnassignPermissionsToProjectRoleResponse(rsp *http.Response) (*Unassig
 		response.HALJSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22667,35 +22947,35 @@ func ParseAssignPermissionsToProjectRoleResponse(rsp *http.Response) (*AssignPer
 		response.HALJSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22748,28 +23028,28 @@ func ParseGetProjectsResponse(rsp *http.Response) (*GetProjectsResponse, error) 
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22802,28 +23082,28 @@ func ParseCreateProjectResponse(rsp *http.Response) (*CreateProjectResponse, err
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22852,35 +23132,35 @@ func ParseDeleteProjectByIdResponse(rsp *http.Response) (*DeleteProjectByIdRespo
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22913,35 +23193,35 @@ func ParseGetProjectByIdResponse(rsp *http.Response) (*GetProjectByIdResponse, e
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22974,35 +23254,35 @@ func ParseUpdatedProjectResponse(rsp *http.Response) (*UpdatedProjectResponse, e
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23035,28 +23315,28 @@ func ParseGetAllSecurityClassificationsResponse(rsp *http.Response) (*GetAllSecu
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23089,28 +23369,28 @@ func ParseCreateSecurityClassificationResponse(rsp *http.Response) (*CreateSecur
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23139,35 +23419,35 @@ func ParseDeleteSecurityClassificationResponse(rsp *http.Response) (*DeleteSecur
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23200,35 +23480,35 @@ func ParseGetSecurityClassificationByIdResponse(rsp *http.Response) (*GetSecurit
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23261,35 +23541,35 @@ func ParseUpdateSecurityClassificationResponse(rsp *http.Response) (*UpdateSecur
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23322,28 +23602,28 @@ func ParseGetAllTrustZonesResponse(rsp *http.Response) (*GetAllTrustZonesRespons
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23376,28 +23656,28 @@ func ParseCreateTrustZoneResponse(rsp *http.Response) (*CreateTrustZoneResponse,
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23426,35 +23706,35 @@ func ParseDeleteByUuidResponse(rsp *http.Response) (*DeleteByUuidResponse, error
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23487,35 +23767,35 @@ func ParseGetTrustZoneResponse(rsp *http.Response) (*GetTrustZoneResponse, error
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23548,35 +23828,35 @@ func ParseUpdateTrustZoneResponse(rsp *http.Response) (*UpdateTrustZoneResponse,
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23609,28 +23889,28 @@ func ParseGetUsersResponse(rsp *http.Response) (*GetUsersResponse, error) {
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23663,28 +23943,28 @@ func ParseCreateUserResponse(rsp *http.Response) (*CreateUserResponse, error) {
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23713,28 +23993,28 @@ func ParseDeleteUserResponse(rsp *http.Response) (*DeleteUserResponse, error) {
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23767,35 +24047,35 @@ func ParseGetUserResponse2(rsp *http.Response) (*GetUserResponse2, error) {
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23828,35 +24108,35 @@ func ParseUpdateUserResponse(rsp *http.Response) (*UpdateUserResponse, error) {
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23889,35 +24169,35 @@ func ParseGetUserBusinessUnitsResponse(rsp *http.Response) (*GetUserBusinessUnit
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -23946,35 +24226,35 @@ func ParseDeleteBusinessUnitsUsersResponse(rsp *http.Response) (*DeleteBusinessU
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24003,35 +24283,35 @@ func ParseAddUserBusinessUnitResponse(rsp *http.Response) (*AddUserBusinessUnitR
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24060,35 +24340,35 @@ func ParseDisableUserResponse(rsp *http.Response) (*DisableUserResponse, error) 
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24117,35 +24397,35 @@ func ParseEnableUserResponse(rsp *http.Response) (*EnableUserResponse, error) {
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24178,35 +24458,35 @@ func ParseGetUserGlobalRolesResponse(rsp *http.Response) (*GetUserGlobalRolesRes
 		response.HALJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24235,35 +24515,35 @@ func ParseDeleteUserGlobalRoleResponse(rsp *http.Response) (*DeleteUserGlobalRol
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -24292,35 +24572,35 @@ func ParseAddUserToGlobalRoleResponse(rsp *http.Response) (*AddUserToGlobalRoleR
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequestError
+		var dest BadRequestErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
+		var dest UnauthorizedErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenError
+		var dest ForbiddenErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
+		var dest NotFoundErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.HALJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest InternalServerErrorResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
